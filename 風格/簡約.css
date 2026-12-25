@@ -1,0 +1,8 @@
+/* 簡約風：米白、黑字、細線，圖示排在畫面中間，沒有多餘的東西 */
+:root{ --r:6px; --rw:12px; --rw2:12px; --rs:6px; --track:0; --tbar:42px;
+  --page:#fff; --card:#fff; --sunk:#f7f6f3; --line:#e8e6e0; --ink:#23221f; --ink-2:#5f5d57; --ink-3:#74726b; --hot:#23221f;
+  --bar:#fff; --bar-line:1px solid #ece9e3; --bar-ink:#23221f; --ctl:transparent; --ctl-hot:#ece9e3; --ctl-line:none; --win-shadow:0 0 0 1px #dedbd3, 0 12px 34px rgba(50,45,35,.1);
+  --btn:#fff; --btn-line:1px solid #d8d5cd; --btn-ink:#23221f; --btn-hot:#f7f6f3; --go:#23221f; --go-ink:#fff; --on:#efede7; --on-ink:#23221f;
+  --field:#fff; --field-line:#cfccc3; --note:#faf6ea; --note-line:#e6dcbd; --desk:#f4f2ed; --nm:#23221f; --nm-shadow:none; --icon-hot:rgba(255,255,255,.75); --dock:#fff; --dock-line:1px solid #e4e1da; --dock-ink:#45433e }
+#mainwin#mainwin .title-bar-controls button[aria-label="Close"]{ background-color:transparent } #mainwin#mainwin .title-bar-controls button:hover{ background-color:#ece9e3 }
+@media (min-width:1024px){ #home{ align-items:center; justify-content:center } .home-icons{ display:grid; grid-template-columns:repeat(5,118px); gap:26px 20px; height:auto } .home-icon, .home-icon:not(:disabled):active{ width:118px; padding:14px 4px 12px } }

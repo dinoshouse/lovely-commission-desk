@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""檢查程式裡有沒有會把資料傳出去、或叫 AI 看圖的指令。有一個就列出來。
+用法：python3 檢查圖片保障.py"""
+import os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+BAD = {
+    "傳到網路": r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|importScripts|\bimport\s*\(",
+    "叫 AI": r"claude\.use\s*\(\s*[\"'](?!downloads)|\bsample\s*\(|api\.(openai|anthropic)",
+    "載入外面的檔案": r"<(script|img|iframe|link)[^>]+(src|href)=[\"']https?:|url\([\"']?https?:|\.src\s*=\s*[\"']https?:",
+}
+out, n = [], 0
+for r, ds, fs in os.walk(HERE):
+    ds[:] = [d for d in ds if not d.startswith(".")]
+    for f in fs:
+        if not f.endswith((".js", ".html", ".css")) or f == "產生說明圖.js": continue
+        n += 1; t = open(os.path.join(r, f), encoding="utf-8").read()
+        for why, pat in BAD.items():
+            out += ["%s：%s（%s）" % (os.path.relpath(os.path.join(r, f), HERE), why, m.group()[:40]) for m in re.finditer(pat, t)]
+if "connect-src 'none'" not in open(os.path.join(HERE, "index.html"), encoding="utf-8").read(): out.append("index.html 少了擋對外傳送的設定")
+if out: sys.exit("有問題：\n" + "\n".join(out))
+print("通過：檢查了 %d 個檔案，沒有傳送、沒有 AI、沒有載入外面的檔案" % n)

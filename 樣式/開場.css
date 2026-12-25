@@ -1,0 +1,30 @@
+/* 開場動畫。四種風格的顏色都寫在這裡，不經過 產生風格.py 換色 */
+#intro, #tour{ --bg:linear-gradient(#2f74cf,#a9d2f5 72%,#83c148 72.300%,#4f9a34); --tx:#fff; --tx2:#fff; --cat:#f3a64b; --cat2:#d98a30; --blush:#ffd0b5; --eye:#4a2f17; --mail:#fff; --track:#fff; --fill:#3f9b35; --card:rgba(16,58,122,.62); --rad:0; }
+#intro{
+  position:fixed; inset:0; z-index:99999; display:grid; place-items:center; background:#e9eef5; cursor:pointer; transition:opacity .3s; user-select:none; -webkit-user-select:none }
+#intro[class]{ background:var(--bg) } #intro.bye{ opacity:0 }
+:is(#intro,#tour).in-girl{ --bg:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 34px,transparent 34px 68px),repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 34px,transparent 34px 68px),#f9d3da; --tx:#a83558; --tx2:#74485a; --cat:#f5a9b9; --cat2:#e389a0; --blush:#fff0f2; --eye:#74485a; --mail:#ffe7ae; --track:#fbdfe4; --fill:#dc7893; --card:#fffdfb; --rad:26px }
+:is(#intro,#tour).in-tech{ --bg:radial-gradient(circle at 50% 60%,#12302f,#0a0f14 62%); --tx:#7fe8d8; --tx2:#c3d0d8; --cat:#3fd0bb; --cat2:#23877a; --blush:#9ff5e8; --eye:#06211d; --mail:#dffaf5; --track:#1c2a33; --fill:#3fd0bb; --card:transparent; --rad:2px }
+:is(#intro,#tour).in-plain{ --bg:#f4f2ed; --tx:#23221f; --tx2:#5f5d57; --cat:#23221f; --cat2:#4b4944; --blush:#8f8a80; --eye:#fff; --mail:#23221f; --track:#dedad0; --fill:#23221f; --card:transparent; --rad:0 }
+.in-box{ width:min(560px,92vw); padding:30px 34px 24px; text-align:center; color:var(--tx2); background:var(--card); border-radius:var(--rad); font-family:var(--body) }
+.in-girl .in-box{ box-shadow:0 0 0 2px #efa9b8, 0 0 0 8px #fffdfb, 0 0 0 10px #efa9b8 }
+.in-title small{ display:block; font-size:15px; letter-spacing:.12em } .in-title b{ display:block; margin-top:2px; color:var(--tx); font-size:36px; line-height:1.3; letter-spacing:.06em }
+.in-road{ position:relative; margin:22px 0 16px } .in-steps{ display:grid; grid-template-columns:repeat(4,1fr) }
+.in-step img{ display:block; width:46px; height:46px; margin:0 auto 4px } .in-step span{ font-size:13px } .in-basic .in-step img{ image-rendering:pixelated }
+.in-step{ animation:in-hop .55s calc(var(--t)*(.14 + var(--i)*.24)) both }
+.in-cat{ height:93px; margin-top:8px; margin-right:114px; animation:in-walk var(--t) linear both } .in-cat svg{ width:114px; height:93px; display:block; overflow:visible }
+.in-bar{ height:12px; margin-top:-3px; background:var(--track); border-radius:var(--rad); overflow:hidden } .in-bar i{ display:block; height:100%; background:var(--fill); transform-origin:0 0; animation:in-fill var(--t) linear both }
+.in-basic .in-bar{ height:16px; padding:2px; border:1px solid #1d3a66 } .in-basic .in-bar i{ background:repeating-linear-gradient(90deg,var(--fill) 0 9px,#fff 9px 11px); animation-timing-function:steps(24) } .in-plain .in-bar{ height:3px } .in-tech .in-bar{ height:4px }
+.in-idea{ margin:0; font-size:16px; line-height:1.6; letter-spacing:.02em } .in-credit{ margin-top:10px; font-size:13px; opacity:.88 }
+.in-skip{ position:absolute; bottom:22px; left:0; right:0; text-align:center; font-size:13px; color:var(--tx2) } .in-basic .in-skip{ text-shadow:0 1px 3px rgba(0,40,0,.8) }
+.ic-l{ transform-box:fill-box; transform-origin:50% 0; animation:in-leg .36s ease-in-out infinite alternate } .ic-l.b{ animation-direction:alternate-reverse } .ic-tail{ transform-origin:20px 46px; animation:in-tail .7s ease-in-out infinite alternate } .ic-head{ animation:in-bob .36s ease-in-out infinite alternate } .ic-mail{ animation:in-bob .36s -.18s ease-in-out infinite alternate } .ic-eye{ transform-origin:66px 26px; animation:in-blink 1.900s infinite }
+.in-plain .ic-mail rect, .in-plain .ic-mail path{ stroke:#f4f2ed }
+@keyframes in-walk{ from{ transform:translateX(0) } to{ transform:translateX(100%) } }
+@keyframes in-fill{ from{ transform:scaleX(0) } to{ transform:none } }
+@keyframes in-hop{ 0%{ opacity:.35; transform:none } 40%{ opacity:1; transform:translateY(-15px) scale(1.080,.95) } 70%{ transform:translateY(2px) scale(.96,1.050) } 100%{ opacity:1; transform:none } }
+@keyframes in-leg{ from{ transform:rotate(-24deg) } to{ transform:rotate(24deg) } }
+@keyframes in-tail{ from{ transform:rotate(-9deg) } to{ transform:rotate(13deg) } }
+@keyframes in-bob{ from{ transform:none } to{ transform:translateY(-2.500px) } }
+@keyframes in-blink{ 0%,92%,100%{ transform:none } 96%{ transform:scaleY(.1) } }
+.calm *{ animation:none !important } .calm .in-cat{ transform:translateX(100%) }
+@media (max-width:600px){ .in-cat{ height:75px; margin-right:92px } .in-cat svg{ width:92px; height:75px } .in-box{ padding:24px 18px 20px } .in-title b{ font-size:29px } .in-step img{ width:40px; height:40px } .in-idea{ font-size:15px } }

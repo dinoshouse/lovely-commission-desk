@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>委託小桌面</title>
+<meta name="description" content="管理繪圖委託的小工具：角色設定、委託訊息、構圖、紀錄、記帳。資料只存在你的瀏覽器裡。">
+<meta property="og:title" content="委託小桌面">
+<meta property="og:description" content="跑委託流程也可以很生動、很可愛。資料只存在你的瀏覽器裡，不會上傳。">
+<script>
+/* 圖片保障：直接打開時，請瀏覽器擋掉所有對外傳送。放在 Claude 裡時，由 Claude 的頁面限制擋。 */
+if(window.top === window && !window.claude){
+  const m = document.createElement("meta"); m.httpEquiv = "Content-Security-Policy";
+  m.content = "connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; img-src 'self' file: data: blob:";
+  document.head.appendChild(m);
+}
+</script>
+
+<!-- 1. 98 主題（由 產生主題.py 從 98.css 產生，不要手改）
+     2. 之後才是我們自己的樣式，順序不要調換 -->
+<link rel="stylesheet" href="樣式/98-主題.css" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/桌面.css" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/版面與零件.css" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/分頁.css" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/按鍵.css" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/清爽.css" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/手機版.css" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/構圖和委託.css" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/經典.css" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/新功能.css" class="base" data-style-sheet="basic">
+<!-- 3. 另外三款風格，由 風格/產生風格.py 產生，一次只開一款 -->
+<link rel="stylesheet" href="樣式/風格-少女.css" data-style-sheet="girl" media="not all">
+<link rel="stylesheet" href="樣式/風格-科技.css" data-style-sheet="tech" media="not all">
+<link rel="stylesheet" href="樣式/風格-簡約.css" data-style-sheet="plain" media="not all">
+<link rel="stylesheet" href="樣式/開場.css" data-always>
+<link rel="stylesheet" href="樣式/教程.css" data-always>
+</head>
+<body>
+<div id="intro"></div>
+
+<div id="desktop">
+
+  <svg id="hill" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f74cf"/><stop offset=".55" stop-color="#7db4ec"/><stop offset="1" stop-color="#d9ecfb"/></linearGradient>
+      <linearGradient id="hFar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fbf6a"/><stop offset="1" stop-color="#5c9a45"/></linearGradient>
+      <linearGradient id="hMid" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#4f9a34"/><stop offset=".5" stop-color="#83c148"/><stop offset="1" stop-color="#5aa336"/></linearGradient>
+      <linearGradient id="hNear" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#8ccb4c"/><stop offset=".55" stop-color="#5dab35"/><stop offset="1" stop-color="#3b8528"/></linearGradient>
+      <filter id="hSoft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="hShade" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="26"/></filter>
+      <clipPath id="hClip"><path d="M0 760C260 640 520 640 800 715S1330 800 1600 700V900H0Z"/></clipPath>
+    </defs>
+    <rect width="1600" height="900" fill="url(#hSky)"/>
+    <g fill="#fff" filter="url(#hSoft)">
+      <g opacity=".9"><ellipse cx="1130" cy="215" rx="190" ry="34"/><ellipse cx="1080" cy="180" rx="86" ry="44"/><ellipse cx="1190" cy="172" rx="70" ry="36"/></g>
+      <g opacity=".8"><ellipse cx="560" cy="330" rx="170" ry="24"/><ellipse cx="610" cy="306" rx="72" ry="30"/><ellipse cx="500" cy="312" rx="48" ry="22"/></g>
+      <g opacity=".6"><ellipse cx="1450" cy="400" rx="150" ry="18"/><ellipse cx="820" cy="110" rx="120" ry="13"/><ellipse cx="180" cy="150" rx="140" ry="16"/><ellipse cx="860" cy="470" rx="210" ry="13"/></g>
+    </g>
+    <path d="M0 600C180 540 330 560 520 600S900 640 1100 575 1450 520 1600 570V900H0Z" fill="url(#hFar)"/>
+    <path d="M0 690C220 600 430 610 700 660S1220 660 1600 590V900H0Z" fill="url(#hMid)"/>
+    <g transform="translate(1235 612)"><rect x="-6" y="-8" width="12" height="42" fill="#6b4a2c"/><circle cy="-44" r="42" fill="#3f8530"/><circle cx="-26" cy="-24" r="27" fill="#357628"/><circle cx="27" cy="-26" r="28" fill="#4a9438"/><circle cx="-8" cy="-58" r="22" fill="#5fae44"/></g>
+    <path d="M0 760C260 640 520 640 800 715S1330 800 1600 700V900H0Z" fill="url(#hNear)"/>
+    <g clip-path="url(#hClip)"><g filter="url(#hShade)" fill="#2f7420" opacity=".4"><ellipse cx="1050" cy="850" rx="420" ry="50"/><ellipse cx="60" cy="850" rx="200" ry="60"/></g>
+      <path d="M1010 742C960 790 1120 815 1040 900H1180C1220 815 1010 795 1046 748Z" fill="#dcc995" opacity=".85"/></g>
+  </svg>
+
+  <div id="scene"></div>
+  <div id="home"></div>
+
+  <div class="window" id="mainwin" data-state="max">
+
+    <div class="title-bar" id="titlebar">
+      <div class="title-bar-text" id="winTitle"></div>
+      <div class="title-bar-controls">
+        <button aria-label="Minimize" id="winMin" title="最小化"></button>
+        <button aria-label="Maximize" id="winMax" title="最大化／還原"></button>
+        <button aria-label="Close"    id="winClose" title="關閉"></button>
+      </div>
+    </div>
+
+    <div class="window-body" id="winbody">
+
+      <div class="window tabpanel" role="tabpanel">
+        <main class="stage" id="stage"></main>
+      </div>
+
+    </div>
+
+  </div>
+
+  <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  <input type="file" id="wallFile" accept="image/*" hidden>
+  <input type="file" id="iconFile" accept="image/*" hidden>
+  <input type="file" id="boardBg" accept="image/*" hidden>
+  <input type="file" id="refFile" accept="image/*" multiple hidden>
+  <input type="file" id="galFile" accept="image/*" multiple hidden>
+  <input type="file" id="finFile" accept="image/*" multiple hidden>
+  <input type="file" id="recFile" accept="image/*" multiple hidden>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div class="scrim" id="scrim">
+    <div class="window dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+      <div class="title-bar">
+        <div class="title-bar-text" id="dlgEyebrow">確認</div>
+      </div>
+      <div class="window-body">
+        <h3 id="dlgTitle"></h3>
+        <p id="dlgBody"></p>
+        <div class="row">
+          <button id="dlgNo">取消</button>
+          <button id="dlgYes" class="solid">確定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="taskbar">
+  <button class="startbtn" id="startBtn" aria-expanded="false">
+    <span class="hh">◆</span><span>開始</span>
+  </button>
+  <button class="startbtn" id="homeBtn" title="回到桌面">桌面</button>
+  <span class="tsep"></span>
+  <div id="tasks"></div>
+  <div class="tray">
+    <span id="full" hidden title="瀏覽器能存的空間快滿了，先匯出備份">空間快滿</span>
+    <button id="local" title="資料存在哪裡、怎麼備份"></button>
+    <span id="clock">--:--</span>
+  </div>
+</div>
+
+<div class="window" id="startmenu" hidden>
+  <div class="spine">委託小桌面</div>
+  <div class="items" id="startItems"></div>
+</div>
+
+<!-- 程式：由上往下相依，順序不要調換 -->
+<script src="外部/three/three.bundle.js"></script>
+<script src="程式/小人身體.js"></script>
+<script src="程式/圖示.js"></script>
+<script src="程式/像素圖.js"></script>
+<script src="程式/小工具.js"></script>
+<script src="程式/圖片倉庫.js"></script>
+<script src="程式/存檔.js"></script>
+<script src="程式/角色資料.js"></script>
+<script src="圖片/清單.js"></script>
+<script src="程式/拉寬.js"></script>
+<script src="程式/風格.js"></script>
+<script src="程式/開場.js"></script>
+<script src="程式/語言.js"></script>
+<script src="程式/選色.js"></script>
+<script src="程式/人偶.js"></script>
+<script src="程式/構圖板.js"></script>
+<script src="程式/分頁.js"></script>
+<script src="程式/角色櫥窗.js"></script>
+<script src="程式/記帳.js"></script>
+<script src="程式/訊息.js"></script>
+<script src="程式/圖庫.js"></script>
+<script src="程式/我要委託.js"></script>
+<script src="程式/換外觀.js"></script>
+<script src="程式/說明書.js"></script>
+<script src="程式/教程.js"></script>
+<script src="程式/完整版.js"></script>
+<script src="程式/紀錄.js"></script>
+<script src="程式/視窗.js"></script>
+<script src="程式/桌面.js"></script>
+<script src="程式/啟動.js"></script>
+</body>
+</html>

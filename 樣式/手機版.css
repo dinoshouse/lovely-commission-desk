@@ -1,0 +1,195 @@
+/* ============================================================
+   手機版
+   手機、平板才套用。用滑鼠的電腦就算視窗開得窄，也還是電腦版面。
+   桌機是一屏不滾動；手機讓視窗內容改成直式可以滑。
+   ============================================================ */
+@media (max-width:600px), (max-width:1023px) and (pointer:coarse){
+  :root{ --tbar:34px }
+
+  /* 視窗永遠佔滿桌面，不能拖也不能視窗化 */
+  .win, .win[data-state="win"]{
+    inset:4px !important; left:4px !important; top:4px !important;
+    width:auto !important; height:auto !important; right:4px !important; bottom:4px !important;
+  }
+  .win[data-state="min"]{ display:none }
+  .titlebar{ cursor:default !important }
+  
+
+  .winbody{ margin:0 4px 3px }
+  
+
+  /* 內容改成可以上下滑 */
+  .stage{ position:absolute; inset:0; overflow-y:auto; -webkit-overflow-scrolling:touch }
+  .panel{ position:static; inset:auto; display:none; min-height:100% }
+  .panel[data-on="1"]{ display:block }
+
+  .vitrine{ display:block }
+  .vitrine-body{ display:block }
+  .chars-body{ display:block !important }
+  .split{ display:none }
+  .notes{ display:block } 
+
+  /* 桌面像手機主畫面，一排三個 */
+  
+    
+   
+   .flow-main.s4, .flow-main.s5{ display:block; padding:4px 6px 12px; overflow:visible }
+  
+   
+    
+  .s4 ~ .flow-foot .flow-new{ display:none } .pics .mode-bar{ width:auto }
+  
+  .home-icons{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px 10px; width:100%; max-width:360px }
+  .home-icon, .home-icon:not(:disabled):active{ width:auto }
+  .home-icon .pic, .home-icon .pic img{ width:72px; height:72px }
+  .home-icon .nm{ font-size:13px }
+  /* 工作列：沒在用的只留圖示 */
+  #tasks{ overflow-x:auto; scrollbar-width:none }
+  .taskbtn{ flex:0 0 auto; padding:0 9px }
+  .taskbtn[aria-pressed="false"] span{ display:none }
+  
+  .startbtn{ white-space:nowrap; flex:0 0 auto; padding:0 8px }
+  .rail{ padding:8px } .plinth{ padding:8px } .folio{ padding:8px }
+
+  /* 角色清單橫向滑動 */
+  .rail{ flex:none; display:block; border-right:none; border-bottom:2px solid var(--hairline-2) }
+  .rail-list{ display:flex; flex-direction:row; overflow-x:auto; scrollbar-width:none }
+  .rail-list::-webkit-scrollbar{ display:none }
+  .rail-row{ flex:0 0 182px }
+
+  /* 立繪 */
+  .plinth{ flex:none; display:block; border-right:none; border-bottom:2px solid var(--hairline-2) }
+  .plinth .glass{ height:210px; display:grid }
+
+  /* 資料表 */
+  .folio{ display:block }
+  .folio-head{ display:flex; flex-wrap:wrap; gap:8px }
+  .folio-head h2{ font-size:17px }
+  .leaves{ overflow-x:auto; scrollbar-width:none; padding:7px 8px 0 }
+  .leaves::-webkit-scrollbar{ display:none }
+  .leaves button{ flex:0 0 auto }
+  .leaf-body{ position:static; padding:7px 8px 9px }
+  .leaf{ position:static; display:block; padding:9px 10px }
+
+  .duo{ display:block }
+  .duo > .col:last-child{ border-left:none; padding-left:0; margin-top:14px;
+                          border-top:2px solid var(--hairline); padding-top:14px }
+  .bi{ display:block }
+  .bi .hangul{ margin-bottom:10px }
+  .hangul{ display:block; margin-top:10px }
+  .hangul .text{ min-height:130px }
+  .wardrobe{ display:grid; grid-template-columns:1fr }
+  .plates{ display:grid; grid-template-columns:repeat(2,1fr); grid-auto-rows:auto }
+  .plate{ aspect-ratio:3/4 }
+  .margins{ display:block }
+  .marginal{ margin-bottom:9px }
+  
+  
+  .spec{ grid-template-columns:56px 1fr; gap:10px }
+
+  /* 工作列與開始選單 */
+  .startbtn span:last-child{ display:none }
+  .taskbtn{ max-width:150px }
+  #startmenu{ width:205px }
+  
+
+  /* ── 委託記帳 ───────────────────────────────── */
+  /* 11 欄硬塞進 390px 會整個糊掉，改成一筆一張卡片 */
+  .led-top{ display:block }
+  .led-top > *{ margin-bottom:8px }
+  .led-head{ flex-wrap:wrap }
+  .led-table{ overflow:visible }
+  .led-table table, .led-table thead, .led-table tbody,
+  .led-table tr, .led-table td{ display:block; width:auto }
+  .led-table thead{ display:none }
+  .led-table tr{
+    margin:0 0 9px; padding:8px 11px; background:#f6f9fc; border-radius:11px;
+    box-shadow:inset 0 0 0 1px #e2e9f2;
+  }
+  /* 98.css 給表格儲存格寫死 height:14px，手機排成卡片之後
+     內容撐不開，每一列會疊到下一列上面。這裡一定要解開。 */
+  .led-table table{ white-space:normal }
+  .led-table td{
+    display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px;
+    height:auto !important; min-height:30px; padding:4px 0;
+    border-bottom:1px dotted var(--hairline-2);
+  }
+  .led-table td > *{ flex:1 1 120px; min-width:0 }
+  .led-table td > input.sub{ flex:1 1 100% }
+  .led-table td:last-child{ border-bottom:none; justify-content:flex-end }
+  .led-table td::before{
+    content:attr(data-k); flex:0 0 46px; align-self:flex-start; padding-top:5px; font-size:10.5px; font-weight:700;
+    color:var(--ink-3); letter-spacing:.04em;
+  }
+  .led-table td[data-k=""]::before{ display:none }
+  .led-table td.twd{ text-align:left; justify-content:flex-start }
+  .led-table td.amt{ display:flex }
+  .led-table td.amt input{ flex:2 1 80px }
+  .led-table td.amt select{ flex:1 1 70px }
+  /* 角色是一排可以點的小標籤，要能換行 */
+  .led-table td .chpick{ flex:1 1 100%; display:flex; flex-wrap:wrap; gap:4px }
+  .led-table td.mid{ justify-content:flex-start }
+  .led-table td.empty{ display:block; text-align:center }
+  .led-table td.empty::before{ display:none }
+  .led-table input.wide, .led-table input.w100{ width:100% }
+  .led-table input[type=date]{ width:auto }
+
+  /* ── 訊息產生／AI 生成 ──────────────────────── */
+  /* 原本是 260px ＋ 兩欄輸出，手機上輸出欄只剩幾十 px，
+     韓文會變成一個字一行。改成由上往下排。 */
+  .msg{ display:block; padding:8px 8px 10px }
+  .msg-form{ padding-right:0; margin-bottom:10px }
+     
+  .form-two{ grid-template-columns:1fr } .form-two .zh{ border-left:none; border-top:1px solid #e8eef6 } .form-head button{ min-height:34px; padding:0 14px }
+  .msg-out{ margin-bottom:10px !important }
+  .msg .hangul{ margin-top:0 }
+  .msg .hangul .text{ min-height:150px }
+  
+  
+  .tpl-list{ display:flex; flex-wrap:wrap; gap:5px }
+  .tpl-list .tpl{ padding:7px 10px; font-size:12px }
+
+  /* 左右並排在手機上會把 3D 擠成一小格。改成畫面在上、工具在下。 */
+  /* DOM 上面板在前，手機要把 3D 畫面排到最上面才看得到 */
+  
+  /* 畫面固定在上方，往下捲去拉滑桿時還看得到小人在變 */
+  
+  /* 外層的 overflow:hidden 會讓 sticky 失效，換成一樣會裁切但不擋 sticky 的 clip */
+  
+  
+  /* 2D 畫布的舞台在手機上是 display:block 的子元素，flex:1 沒作用，
+     不給高度就會塌成 0，畫布跟著縮到最小值 */
+  
+  
+    
+  
+  
+  
+  
+  
+  
+  
+
+  /* 手指用的按鈕都要大一點，18px 的方塊按不到 */
+  
+  
+
+  /* ── 圖庫／成品 ─────────────────────────────── */
+  .gal-bar{ flex-wrap:wrap; gap:5px }
+  .gal-bar input{ flex:1 1 100%; min-width:0 }
+  .gal-grid{ grid-template-columns:repeat(2,1fr) !important }
+  .work-grid{ grid-template-columns:minmax(0,1fr) !important } .work-thumb{ flex-basis:104px } .work-form .gal-row{ flex-wrap:wrap } .work-form .gal-row input{ flex:1 1 80px } .work-form button{ min-height:32px }
+
+  /* ── 委託紀錄：先看清單，點進去才看那一單 ─────── */
+  .rec:not(.picked) .rec-row.on{ background:none; box-shadow:none }
+  .rec{ display:block; padding:8px } .rec-side{ width:auto } .rec-list{ overflow:visible } .rec-side .solid{ padding:11px; font-size:14px } .rec-row{ padding:9px 8px }
+  .rec-main{ display:none; padding:0 2px 16px; overflow:visible } .rec.picked .rec-side{ display:none } .rec.picked .rec-main{ display:block }
+  .rec-back{ display:inline-block; margin-bottom:8px } .rec-main .mini{ min-height:34px; padding:0 12px } .rec-pic .tiny{ width:28px; height:28px; font-size:13px }
+  .rec-facts{ grid-template-columns:1fr 1fr } .rec-pics.big img{ height:auto; max-height:60vh }
+  .rec-new{ display:block; padding:10px 10px 0 } .rec-new > *{ margin-bottom:9px } .rec-foot button{ min-height:42px }
+}
+
+/* 畫布固定在上面，點進輸入框時要停在畫布下方，不然會被蓋住 */
+@media (max-width:600px), (max-width:1023px) and (pointer:coarse){
+  
+}

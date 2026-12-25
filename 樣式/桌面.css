@@ -1,0 +1,176 @@
+/* ============================================================
+   桌面
+   98.css 只管視窗裡面，桌布、工作列、開始選單、選單列、工具列
+   這些是我們自己加的。顏色沿用 98 主題那一套。
+   ============================================================ */
+:root{
+  /* 這幾個色碼和 產生主題.py 的 PALETTE 對應，改那邊這邊也要跟著改 */
+  --face:#e4edf7;      /* 視窗面 */
+  --face-lt:#f5f8fc;   /* 亮邊 */
+  --frame:#4c5b6d;     /* 最暗框線 */
+  --shadow:#9badc2;    /* 陰影邊 */
+  --title-a:#6992c5;   /* 標題列深 */
+  --title-b:#bad0eb;   /* 標題列淺 */
+  --ink:#323a43;
+  --ink-2:#5d6671;
+  --ink-3:#87909c;
+  --ink-4:#acb4bd;
+  --hot:#6992c5;
+  --paper:#ffffff;
+  --sunk:#f2f6fb;
+  --hairline:#d7e0ea;
+  --hairline-2:#c8d2df;
+  --tbar:36px;
+
+  --pixel:Arial,sans-serif;
+  --body:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+  --kr:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",var(--body);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{ background:#dde5ef; color:var(--ink) }
+img{max-width:100%}
+svg{display:block}
+[hidden]{display:none!important}
+
+/* ── 可捲動區 ──────────────────────────────────────
+   98.css 不管這個，所以捲軸樣式自己來。
+   （這段原本在舊的 色彩與字體.css，換主題時被刪掉，
+     結果內容溢出就直接被切掉、滑不動。） */
+.scroller{ overflow:auto }
+.scroller::-webkit-scrollbar{ width:16px; height:16px; background:var(--sunk) }
+.scroller::-webkit-scrollbar-track{
+  background:repeating-conic-gradient(#ffffff 0 25%, var(--sunk) 0 50%) 0 0/3px 3px;
+}
+.scroller::-webkit-scrollbar-thumb{
+  background:var(--face);
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #ffffff,
+              inset -2px -2px var(--shadow), inset 2px 2px var(--face-lt);
+}
+.scroller::-webkit-scrollbar-button:single-button{
+  background:var(--face); height:16px; width:16px; display:block;
+  background-repeat:no-repeat; background-position:center;
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #ffffff,
+              inset -2px -2px var(--shadow), inset 2px 2px var(--face-lt);
+}
+.scroller::-webkit-scrollbar-button:single-button:vertical:decrement{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='6'><path d='M4 0 8 6 0 6Z' fill='%23323a43'/></svg>");
+}
+.scroller::-webkit-scrollbar-button:single-button:vertical:increment{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='6'><path d='M4 6 0 0 8 0Z' fill='%23323a43'/></svg>");
+}
+.scroller::-webkit-scrollbar-button:single-button:horizontal:decrement{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='8'><path d='M0 4 6 0 6 8Z' fill='%23323a43'/></svg>");
+}
+.scroller::-webkit-scrollbar-button:single-button:horizontal:increment{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='8'><path d='M6 4 0 0 0 8Z' fill='%23323a43'/></svg>");
+}
+.scroller::-webkit-scrollbar-corner{ background:var(--sunk) }
+
+/* ── 桌布 ─────────────────────────────────────────── */
+#desktop{
+  position:absolute; inset:0 0 var(--tbar) 0; overflow:hidden;
+  background:
+    radial-gradient(880px 420px at 18% 8%, rgba(255,255,255,.7), rgba(255,255,255,0) 60%),
+    radial-gradient(740px 380px at 86% 92%, rgba(255,233,168,.4), rgba(255,233,168,0) 62%),
+    linear-gradient(177deg,#bfe6f5 0%,#f3f7fc 46%,#dde5ef 100%);
+  background-size:cover; background-position:center;
+}
+#desktop::before{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.45;
+  background-image:
+    linear-gradient(rgba(255,255,255,.5) 1px, rgba(255,255,255,0) 1px),
+    linear-gradient(90deg, rgba(255,255,255,.5) 1px, rgba(255,255,255,0) 1px);
+  background-size:4px 4px,4px 4px;
+}
+body.has-wall #desktop::before{ opacity:.18 }
+
+/* ── 主視窗定位 ───────────────────────────────────── */
+#mainwin{ position:absolute; display:flex; flex-direction:column }
+#mainwin[data-state="max"]{ inset:6px }
+#mainwin[data-state="min"]{ display:none }
+#mainwin .title-bar{ flex:0 0 auto }
+#mainwin[data-state="win"] .title-bar{ cursor:move }
+#mainwin > .window-body{
+  flex:1; min-height:0; display:flex; flex-direction:column; margin:3px 3px 0;
+}
+
+/* 內容區：98.css 的 window 當作頁籤底下的面板 */
+.tabpanel{ flex:1; min-height:0; position:relative; padding:4px; margin:0 }
+.tabpanel .stage{ position:absolute; inset:4px }
+
+/* ── 選單列 ───────────────────────────────────────── */
+
+/* ── 工具列 ───────────────────────────────────────── */
+
+.tsep{ width:2px; height:16px; margin:0 4px; flex:0 0 auto;
+  background:linear-gradient(90deg,var(--shadow) 0 1px,#ffffff 1px 2px) }
+
+/* ── 分頁：用 98.css 的 tablist ───────────────────── */
+menu[role=tablist]{ flex:0 0 auto; margin:0 0 -2px; padding-left:3px }
+menu[role=tablist] li{ display:flex; align-items:center }
+menu[role=tablist] li a{ display:flex; align-items:center; gap:5px; text-decoration:none }
+menu[role=tablist] li a svg{ width:12px; height:12px; stroke-width:2 }
+menu[role=tablist] li[aria-selected=true] a svg{ color:var(--hot) }
+
+/* ── 狀態列 ───────────────────────────────────────── */
+
+/* ── 工作列 ───────────────────────────────────────── */
+#taskbar{
+  position:absolute; left:0; right:0; bottom:0; height:var(--tbar); z-index:60;
+  display:flex; align-items:center; gap:4px; padding:3px 4px;
+  background:var(--face);
+  box-shadow: inset 0 1px #ffffff, inset 0 2px var(--face-lt);
+}
+.startbtn{ display:flex; align-items:center; gap:5px; height:26px; padding:0 10px;
+  font-weight:700; font-size:11.5px }
+.startbtn .hh{ color:var(--hot) }
+.startbtn[aria-expanded="true"]{
+  box-shadow: inset -1px -1px #ffffff, inset 1px 1px var(--frame),
+              inset -2px -2px var(--face-lt), inset 2px 2px var(--shadow);
+}
+#tasks{ flex:1; display:flex; gap:3px; min-width:0 }
+.taskbtn{ display:flex; align-items:center; gap:5px; height:26px; padding:0 11px;
+  max-width:220px; font-size:11px; white-space:nowrap; overflow:hidden; justify-content:flex-start }
+.taskbtn svg{ width:12px; height:12px; flex:0 0 auto }
+.taskbtn[aria-pressed="true"]{
+  font-weight:700;
+  box-shadow: inset -1px -1px #ffffff, inset 1px 1px var(--frame),
+              inset -2px -2px var(--face-lt), inset 2px 2px var(--shadow);
+  background:var(--sunk);
+}
+.tray{
+  display:flex; align-items:center; gap:6px; height:26px; padding:0 9px;
+  font-family:var(--pixel); font-size:11px; color:var(--ink);
+  box-shadow: inset -1px -1px #ffffff, inset 1px 1px var(--shadow),
+              inset -2px -2px var(--face-lt), inset 2px 2px var(--frame);
+}
+
+#startmenu{
+  position:absolute; left:4px; bottom:var(--tbar); z-index:75; width:230px;
+  display:flex; padding:3px;
+}
+#startmenu .spine{
+  width:24px; flex:0 0 auto; margin-right:3px;
+  background:linear-gradient(0deg,var(--title-a),var(--title-b));
+  writing-mode:vertical-rl; transform:rotate(180deg);
+  display:flex; align-items:center; padding:8px 0;
+  font-family:var(--pixel); font-size:12px; color:#ffffff; letter-spacing:.06em;
+}
+#startmenu .items{ flex:1; min-width:0 }
+#startmenu .items button{
+  display:flex; align-items:center; gap:8px; width:100%; text-align:left;
+  padding:5px 9px; font-size:11.5px; background:none; border:none; box-shadow:none;
+  min-height:0; color:var(--ink);
+}
+#startmenu .items button:hover:not([disabled]){ background:var(--title-a); color:#ffffff }
+#startmenu .items button:active{ box-shadow:none }
+#startmenu .items button:focus{ outline:none }
+#startmenu .items button svg{ width:14px; height:14px; stroke-width:2 }
+#startmenu .items button .mk{ width:12px; font-family:var(--pixel) }
+#startmenu .items button .sp{ flex:1 }
+#startmenu hr{ border:none; height:2px; margin:3px 2px;
+  background:linear-gradient(180deg,var(--shadow) 0 1px,#ffffff 1px 2px) }
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

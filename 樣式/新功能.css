@@ -1,0 +1,119 @@
+/* ============================================================
+   選色、換外觀、說明書、廣告
+   最後載入。前面的按鈕規則很強，所以這裡用兩次 #mainwin 蓋過去。
+   ============================================================ */
+/* ── 選色 ── */
+.swatch{ width:58px } .palette{ gap:8px }
+.swatch .hx{ transform:none; font-family:inherit; font-size:10.5px }
+#mainwin#mainwin .stage .swatch .chip.chip{ width:100%; height:34px; min-width:0; padding:0; background:var(--c,#fff); border:1px solid #53709c; box-shadow:inset 0 0 0 2px #fff; cursor:pointer }
+#mainwin#mainwin .stage .swatch.add .chip.chip{ background:#f4f7fc; border-style:dashed; font-size:18px; line-height:1; color:#1a5fc4 }
+#mainwin#mainwin .stage .swatch .hx.hx{ min-width:0; padding:1px 0; background:none; border:none; box-shadow:none; color:var(--ink-2); cursor:copy }
+#mainwin#mainwin .stage .swatch .hx.hx:hover{ text-decoration:underline }
+.pop{ z-index:95 } .pop .dialog{ max-width:352px; max-height:100%; overflow:auto }
+.pop-text{ width:100%; font-size:15px; margin-bottom:12px }
+.cp{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; font-size:12.5px }
+.cp-name, .cp-row{ display:flex; align-items:center; gap:8px } .cp-name span, .cp-row > span{ flex:0 0 38px; color:var(--ink-2); margin:0 } .cp-name input{ flex:1; min-width:0; font-size:13px }
+.cp-sv{ position:relative; height:132px; touch-action:none; cursor:crosshair; box-shadow:0 0 0 1px #53709c }
+.cp-sv i{ position:absolute; width:16px; height:16px; margin:-8px; border-radius:50% !important; border:2px solid #fff; box-shadow:0 0 0 1.5px #1f2430; pointer-events:none }
+.cp-row input[type=range]{ -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:14px; margin:0; border-radius:7px !important; box-shadow:inset 0 0 0 1px rgba(30,50,90,.35); cursor:pointer }
+.cp-row input.cp-hue[type=range]{ background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00) }
+.cp-row input[type=range]::-webkit-slider-runnable-track{ background:none; border:none; box-shadow:none; height:14px }
+.cp-row input[type=range]::-moz-range-track{ background:none }
+.cp-row input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:18px; height:18px; margin-top:-2px; transform:none; background:#fff; border:1.5px solid #1f2430; border-radius:50%; box-shadow:0 1px 3px rgba(0,0,0,.35) }
+.cp-row input[type=range]::-moz-range-thumb{ width:16px; height:16px; background:#fff; border:1.5px solid #1f2430; border-radius:50% }
+.cp-row input[type=number]{ width:58px; font-size:13px } .cp-row.hex input{ flex:1; min-width:0; font-size:14px; text-transform:uppercase } .cp-row.hex input.bad{ box-shadow:inset 0 0 0 2px #d9482b }
+.cp-now{ width:26px; height:24px; box-shadow:inset 0 0 0 1px #53709c }
+.cp-set{ display:flex; align-items:center; gap:4px; flex-wrap:wrap } .cp-set span{ flex:0 0 38px; color:var(--ink-2); margin-right:4px }
+.pop.pop .cp-set button, .pop.pop .cp-set button:hover{ width:21px; height:21px; min-width:0; min-height:0; padding:0; background:var(--c) } .dialog .row button.solid{ font-weight:700 }
+
+/* ── 桌面 ── */
+.pix.own{ image-rendering:auto; object-fit:contain }
+body[data-hill="dusk"] #hSky stop:nth-child(1){ stop-color:#4a4a94 } body[data-hill="dusk"] #hSky stop:nth-child(2){ stop-color:#f0926a } body[data-hill="dusk"] #hSky stop:nth-child(n+3){ stop-color:#ffd9a0 }
+body[data-hill="dusk"] #hill > :nth-child(n+4){ filter:brightness(.74) sepia(.35) } body[data-hill="dusk"] #hill > g:nth-of-type(1){ filter:sepia(.5) hue-rotate(-30deg) brightness(1.02); opacity:.75 }
+body[data-hill="night"] #hSky stop:nth-child(1){ stop-color:#0b1638 } body[data-hill="night"] #hSky stop:nth-child(2){ stop-color:#23407f } body[data-hill="night"] #hSky stop:nth-child(n+3){ stop-color:#4b6fb0 }
+body[data-hill="night"] #hill > :nth-child(n+4){ filter:brightness(.42) saturate(.75) hue-rotate(28deg) } body[data-hill="night"] #hill > g:nth-of-type(1){ opacity:.22 }
+body[data-hill="snow"] #hSky stop:nth-child(1){ stop-color:#8fb4d8 } body[data-hill="snow"] #hSky stop:nth-child(2){ stop-color:#cfe0ef } body[data-hill="snow"] #hill > :nth-child(n+4){ filter:saturate(.12) brightness(1.75) }
+body[data-hill="teal"] #hill{ display:none } body[data-hill="teal"] #desktop{ background:#2f7f80 }
+.ad-card{ position:absolute; right:16px; bottom:16px; width:250px; background:#ffffe8; box-shadow:0 0 0 1px #6b6b5a, 0 5px 16px rgba(10,30,70,.35) }
+.ad-go, .ad-go:not(:disabled):active{ display:flex; align-items:center; gap:10px; width:100%; padding:10px 34px 10px 11px; background:none; border:none; box-shadow:none; text-align:left; cursor:pointer; color:var(--ink) }
+.ad-go .pix{ width:44px; height:44px } .ad-go span{ display:flex; flex-direction:column; font-size:12.5px; line-height:1.45 } .ad-go b{ font-size:14.5px } .ad-go small, .ad-tag{ align-self:flex-start; font-size:11px; padding:0 5px; background:#fff; border:1px solid #8a8a78; color:#4b566b }
+.ad-go:hover b{ text-decoration:underline }
+.ad-x, .ad-x:not(:disabled):active{ position:absolute; right:3px; top:3px; width:26px; height:26px; min-width:0; min-height:0; padding:0; background:none; border:none; box-shadow:none; color:#4b566b; cursor:pointer }
+
+/* ── 換外觀 ── */
+.look, .pro, .guide-main{ flex:1; min-width:0; min-height:0; padding:18px max(22px, calc(50% - 430px)) 28px; font-size:14px; line-height:1.7; overflow:auto }
+.look h3, .pro h3, .guide h3{ margin:20px 0 8px; font-size:16px; color:#0d3d94 } .look h3:first-child{ margin-top:0 }
+.look-walls{ display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px }
+#mainwin#mainwin .stage .look-wall.look-wall, #mainwin#mainwin .stage .look-icon.look-icon{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; padding:7px; background:#fff; border:1px solid #c2cfe2 }
+#mainwin#mainwin .stage .look-wall.on.on, #mainwin#mainwin .stage .look-icon.on.on{ border-color:#1455c8; background:#e3edfd; box-shadow:inset 0 0 0 1px #1455c8 }
+.look-wall .pv{ display:grid; place-items:center; width:100%; aspect-ratio:16/10; background:linear-gradient(#2f74cf,#a9d2f5 60%,#83c148 61%,#4f9a34) center/cover; font-size:26px; color:#1a5fc4 }
+.look-wall:last-child .pv{ background:#f4f7fc } .pv[data-hill="dusk"]{ background:linear-gradient(#4a4a94,#f0926a 45%,#ffd9a0 60%,#6d8a3a 61%,#435f26) }
+.pv[data-hill="night"]{ background:linear-gradient(#0b1638,#4b6fb0 60%,#28503f 61%,#17332c) } .pv[data-hill="snow"]{ background:linear-gradient(#8fb4d8,#dbe8f3 60%,#fff 61%,#d5dfe8) } .pv[data-hill="teal"]{ background:#2f7f80 }
+.look-icons{ display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; margin-top:6px } .look-icon .pix{ width:48px; height:48px } .look-icon span{ font-size:12.5px }
+.look-pick{ margin:12px 0; padding:12px; background:#f4f7fc; border:1px solid #c2cfe2 } .look-set{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px }
+#mainwin#mainwin .stage .look-set button{ min-width:0; padding:4px; background:#fff } .look-set .pix{ width:40px; height:40px } .look > .mini{ margin-top:18px }
+
+/* ── 說明書 ── */
+.guide{ flex:1; min-width:0; min-height:0; display:flex }
+.guide-nav{ flex:0 0 150px; padding:12px 8px; background:#f4f7fc; border-right:1px solid var(--line); display:flex; flex-direction:column; gap:2px; overflow:auto }
+#mainwin#mainwin .stage .guide-nav button{ min-width:0; padding:8px 11px; text-align:left; justify-content:flex-start; font-size:13.5px; background:none; border:none; box-shadow:none; white-space:nowrap }
+#mainwin#mainwin .stage .guide-nav button:hover{ background:#e3edfd } #mainwin#mainwin .stage .guide-nav button.on{ background:#1455c8; color:#fff }
+.guide-main{ padding:20px max(26px, calc(50% - 360px)) 28px } .guide h2, .pro h2{ margin:0 0 4px; font-size:22px; color:var(--ink) } .lead{ margin:0; font-size:15px; color:var(--ink-2) }
+.guide ol, .guide ul{ margin:0; padding-left:24px } .guide li{ padding:3px 0; font-size:14.5px } .guide-safe{ margin-top:14px !important } .guide-safe li{ font-weight:700 }
+.guide-note{ margin-top:14px; padding:9px 12px; background:#ffffe8; border:1px solid #d8cf9a; font-size:13.5px } .guide-go.guide-go{ margin-top:14px; padding:8px 18px; font-size:14px }
+.guide figure{ margin:0 } .guide figure img{ display:block; width:100%; height:auto; border:1px solid #7f9db9 } .guide figcaption{ margin-top:6px; font-size:13px; color:var(--ink-2) }
+.guide-ft{ display:flex; margin-top:22px } .guide-ft .gap, .flow-foot .gap{ flex:1 } .guide-ft button{ padding:6px 12px; font-size:13px }
+
+/* ── 完整版 ── */
+.pro-top{ display:flex; gap:18px; align-items:center } .pro-gift{ flex:0 0 auto } .pro-gift .pix{ max-width:none; width:96px; height:96px } .pro-top p{ margin:0; font-size:15px } .ad-tag{ display:inline-block; margin-bottom:4px }
+.pro-pts{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px } .pro-pts div{ padding:10px 13px; background:#f4f7fc; border:1px solid var(--line) } .pro-pts b, .pro-pts span{ display:block } .pro-pts span{ font-size:13px; color:var(--ink-2) }
+.pro-tb{ width:100%; border-collapse:collapse; margin-bottom:8px } .pro-tb{ table-layout:fixed } .pro-tb th, .pro-tb td{ white-space:normal; overflow-wrap:anywhere; padding:7px 10px; border-bottom:1px solid var(--line); text-align:left; font-size:14px } .pro-tb th{ background:#e3edfd } .pro-tb tr > :nth-child(n+2){ width:74px; text-align:center; color:var(--ink-3) } .pro-tb .yes.yes{ color:#2a7a24; font-weight:700 }
+.pro-go.pro-go{ display:inline-block; margin-top:14px; padding:10px 24px; font-size:15px; font-weight:700 } a.pro-go{ background:#1d62d4; color:#fff; text-decoration:none }
+
+/* ── 我要委託、構圖板 ── */
+#mainwin#mainwin .stage button.solid.solid:not(.mini):not(:disabled), #mainwin#mainwin .stage button.pro-go{ background:linear-gradient(#5b9df6,#1d62d4); border-color:#0f449f; color:#fff }
+#mainwin#mainwin .stage .flow-dot.flow-dot{ background:none; border:none; box-shadow:none } .flow-dot i{ border-radius:50% !important } .flow-dot.on i{ background:#1d62d4 !important }
+#mainwin#mainwin .stage .flow-card.flow-card{ background:#fff; border:1px solid #c2cfe2 } #mainwin#mainwin .stage .flow-card.flow-card:hover{ border-color:#e59700 }
+#mainwin#mainwin .stage .flow-card.on.on{ background:#e3edfd; border-color:#1455c8; box-shadow:inset 0 0 0 1.5px #1455c8 }
+#mainwin#mainwin .stage .flow-chip.on.on{ background:#cfe0fb; border-color:#1455c8; color:#0d3d94 } .flow-face{ border-radius:50% !important } .flow-main h3{ color:#0d3d94 !important }
+.flow-money{ display:flex; gap:6px } .flow-money input{ flex:1; min-width:0 } .flow-main select{ font-size:13px } .flow-msg{ flex:1; min-height:0 } .flow-save{ margin-top:4px; padding:6px 10px !important }
+#mainwin#mainwin .stage .eye.eye{ background:none; border:none; box-shadow:none } .form-warn b{ display:block }
+#mainwin .stage .doll-fold button:disabled{ opacity:.4 }
+.led-set .rates{ flex-wrap:wrap; gap:4px 10px } .rates label{ display:flex; align-items:center; gap:4px } .rates .w70{ width:58px }
+.lang-list{ margin-bottom:6px } .leaf > .lang-list{ flex:0 0 auto }
+
+/* ── 說明書：每顆按鈕 ── */
+.guide-part{ margin:0 0 16px } .guide-part h4{ margin:0 0 2px; padding:5px 10px; font-size:14.5px; font-weight:700; background:#e3edfd; color:#0d3d94 } .guide-part dl{ margin:0 }
+.guide-part dl > div{ display:grid; grid-template-columns:210px 1fr; gap:14px; padding:7px 10px; border-bottom:1px solid var(--line) } .guide-part dt{ font-weight:700; font-size:14px } .guide-part dd{ margin:0; font-size:14px; color:var(--ink-2) }
+.guide-care{ margin-top:14px } .guide-care > div{ display:flex; gap:12px; padding:11px 2px; border-bottom:1px solid var(--line) } .guide-care i{ flex:0 0 24px; height:24px; display:grid; place-items:center; font-style:normal; font-size:13px; font-weight:700; background:#1455c8; color:#fff } .guide-care b{ font-size:15px } .guide-care p{ margin:1px 0 6px; color:var(--ink-2) }
+
+/* ── 風格、只存在瀏覽器 ── */
+#startmenu{ max-height:calc(100dvh - var(--tbar) - 10px); overflow:auto }
+#scene{ position:absolute; inset:0; pointer-events:none } #scene svg, .sc svg{ width:100%; height:100% }
+body.has-wall #scene{ display:none } .look-wall .pv.sc{ display:block; overflow:hidden }
+.look-styles{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px }
+#mainwin#mainwin .stage .look-style.look-style, .pop.pop .look-style, .pop.pop .look-style:hover{ display:flex; flex-direction:column; align-items:stretch; gap:3px; min-width:0; height:auto; padding:7px; text-align:left; white-space:normal; background:#fff; border:1px solid #c2cfe2 }
+#mainwin#mainwin .stage .look-style.on.on, .pop.pop .look-style.on, .pop.pop .look-style.on:hover{ background:#e3edfd; border-color:#1455c8; box-shadow:inset 0 0 0 1px #1455c8 }
+.look-style > b{ margin-top:4px; font-size:14px } .look-style > small{ font-size:12px; line-height:1.45; color:var(--ink-2) }
+.sty-pv{ position:relative; display:block; aspect-ratio:16/10; overflow:hidden } .sty-pv .pv, .sty-pv .sc{ position:absolute; inset:0 } .sty-pv .pv{ background:linear-gradient(#2f74cf,#a9d2f5 60%,#83c148 61%,#4f9a34) }
+.sty-pv .ics{ position:absolute; left:6%; top:9%; display:flex; flex-direction:column; gap:5% ; height:82% } .sty-pv .ics img{ width:auto; height:28%; display:block }
+.sty-pv .mw{ position:absolute; right:7%; bottom:12%; width:56%; height:62%; background:#fff; box-shadow:0 0 0 1px rgba(40,50,70,.35); padding:0 } .sty-pv .mw i{ display:block; height:20%; background:#1c62d6; margin-bottom:9% } .sty-pv .mw b{ display:block; width:62%; height:6%; margin:0 9% 7%; background:#c5cede } .sty-pv .mw b + b{ width:44% } .sty-pv .mw u{ display:block; width:32%; height:15%; margin-left:9%; background:#1d62d4 }
+.sty-girl .mw.mw{ background:#fffdfb; border-radius:7px !important; overflow:hidden; box-shadow:0 0 0 1.5px #efa9b8 } .sty-girl .mw.mw i{ background:#f6c3cd } .sty-girl .mw.mw b{ background:#f3dce0 } .sty-girl .mw.mw u{ background:#c9506f; border-radius:6px !important }
+.sty-tech .mw.mw{ background:#10171d; box-shadow:0 0 0 1px #35505a } .sty-tech .mw.mw i{ background:linear-gradient(90deg,#3fd0bb 0 5%,#1a262f 5%) } .sty-tech .mw.mw b{ background:#33454f } .sty-tech .mw.mw u{ background:#3fd0bb }
+.sty-plain .mw.mw{ background:#fff; border-radius:5px !important; box-shadow:0 0 0 1px #dedbd3 } .sty-plain .mw.mw i{ background:none; border-bottom:1px solid #ece9e3 } .sty-plain .mw.mw b{ background:#dedbd3 } .sty-plain .mw.mw u{ background:#23221f }
+.local-note{ margin:14px 0 4px; padding:10px 14px; background:#ffffe8; border:1px solid #d8cf9a; font-size:14px; line-height:1.65 } .local-note b{ font-size:15px } .local-note ul{ margin:3px 0; padding-left:20px } .local-note li{ padding:1px 0; font-size:14px }
+.pop .dialog:has(.hello){ max-width:640px } .hello{ margin-bottom:12px } .hello .local-note{ margin-top:0 } .hello h3{ margin:14px 0 8px; font-size:15px } .hello .hint{ margin-top:8px; font-size:12.5px } .pop .dialog:has(.hello) .row button{ padding:7px 18px; font-size:14px }
+#taskbar #local, #taskbar #local:not(:disabled):active{ min-width:0; min-height:0; height:26px; padding:0 9px; background:none; border:none; box-shadow:none; color:inherit; font-size:12px; white-space:nowrap; cursor:pointer } #taskbar #local:hover{ text-decoration:underline } #taskbar #local.late{ background:#ffe07a; color:#3a2f00; font-weight:700 }
+
+@media (max-width:600px), (max-width:1023px) and (pointer:coarse){
+  .home-icons{ height:auto !important } .ad-card{ left:16px; width:auto }
+  .look, .pro, .guide-main{ padding:14px 14px 24px; overflow:visible } .guide{ display:block }
+  .guide-nav{ position:sticky; top:0; z-index:3; flex-direction:row; padding:7px 8px; border-right:none; border-bottom:1px solid var(--line); scrollbar-width:none } #mainwin#mainwin .stage .guide-nav button{ flex:0 0 auto }
+  .vitrine:has(.guide), .vitrine-body:has(.guide){ overflow:clip !important }
+  .look-walls{ grid-template-columns:repeat(3,1fr) } .look-icons{ grid-template-columns:repeat(4,1fr) } .look-icon span{ font-size:11.5px }
+  .pro-pts{ grid-template-columns:1fr } .pro-gift .pix{ width:64px; height:64px } .pro-tb tr > :nth-child(n+2){ width:62px; padding:7px 4px }
+  .flow-msg{ display:block } .guide-part dl > div{ grid-template-columns:1fr; gap:0 }
+  .look-styles{ grid-template-columns:1fr 1fr } #taskbar #local{ padding:0 4px; font-size:11px }
+  #clock{ display:none } .hello .look-style small{ display:none } .hello .sty-pv{ aspect-ratio:16/8 } .hello .local-note{ padding:7px 11px; line-height:1.5 } .hello .local-note li{ font-size:13.5px } .hello h3{ margin:9px 0 6px }
+}
+.look-wall .sc svg path[d]{ vector-effect:non-scaling-stroke }      /* 縮小看也看得到細線 */

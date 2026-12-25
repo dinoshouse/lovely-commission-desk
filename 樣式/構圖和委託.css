@@ -1,0 +1,124 @@
+/* ============================================================
+   構圖板、我要委託
+   ============================================================ */
+.board-body{display:flex; flex:1 1 auto; width:100%; gap:10px; height:100%; min-height:0}
+.bpanel{flex:0 0 244px; display:flex; flex-direction:column; gap:4px; padding-right:4px}
+.bpanel > *{flex-shrink:0}
+.bright{flex:1; min-width:0; display:flex; flex-direction:column; gap:6px}
+.brow{display:flex; gap:4px; align-items:center}
+.brow select{flex:1; min-width:0}
+.bfig-n{flex:1; min-width:0; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bsw{flex:0 0 13px; height:13px; border-radius:3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2)}
+.bslide{display:flex; align-items:center; gap:5px}
+.bslide-l{flex:0 0 32px; font-size:10.5px; color:var(--ink-3)}
+.bslide input{flex:1; min-width:0}
+.bslide-v{flex:0 0 30px; font-size:10.5px; text-align:right; color:var(--ink-3); font-family:ui-monospace,monospace}
+.board-wrap{flex:1; min-height:0; display:flex; flex-direction:column; gap:6px}
+.board-wrap > .mode-bar{flex:0 0 auto; margin:6px 10px 0}
+.board-wrap > .board-body{flex:1; min-height:0}
+.c2-stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:var(--sunk); box-shadow: inset 1px 1px var(--frame), inset -1px -1px #ffffff}
+.c2-frame{position:relative; background:#ffffff; overflow:hidden; box-shadow: 0 0 0 1px var(--hot), 0 3px 10px rgba(0,0,0,.12)}
+.c2-bg{position:absolute; inset:0; background-size:cover; background-position:center}
+.c2-cv{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.c2-guide{position:absolute; inset:0; pointer-events:none; background: linear-gradient(to right, transparent 33.1%, rgba(92,141,202,.22) 33.1%, rgba(92,141,202,.22) 33.5%, transparent 33.5%, transparent 66.3%, rgba(92,141,202,.22) 66.3%, rgba(92,141,202,.22) 66.7%, transparent 66.7%), linear-gradient(to bottom, transparent 33.1%, rgba(92,141,202,.22) 33.1%, rgba(92,141,202,.22) 33.5%, transparent 33.5%, transparent 66.3%, rgba(92,141,202,.22) 66.3%, rgba(92,141,202,.22) 66.7%, transparent 66.7%);}
+.c2-over{position:absolute; inset:0; pointer-events:none}
+.c2-over > *{pointer-events:auto}
+.c2-frame.placing{cursor:crosshair}
+.c2-frame.placing .c2-note{pointer-events:none}
+.c2-arrow{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+.c2-note{position:absolute; transform:translate(-50%,-50%); padding:3px 8px; font-size:11.5px; font-weight:700; background:#ffffff; cursor:move; white-space:nowrap; box-shadow: inset 0 0 0 1px var(--hot)}
+.c2-note .tiny{position:absolute; right:-9px; top:-9px}
+.bslide.doll .bslide-l{flex:0 0 62px}
+.bslide.doll .bslide-v{flex:0 0 38px}
+.doll-fold{border:1px solid var(--line, #c5d3e5); background:#ffffff; padding:5px 7px}
+.doll-fold > summary{cursor:pointer; font-weight:700; font-size:12px; padding:2px 0}
+.doll-fold[open] > * + *{margin-top:5px}
+.c2-chips{display:flex; flex-wrap:wrap; gap:4px}
+.c2-ex{width:100%; padding:7px; font-weight:700}
+.c2-stage{position:relative}
+.c2-stage.drop{outline:3px dashed var(--hot); outline-offset:-6px}
+.c2-order{align-items:center; gap:4px}
+.c2-order .hint{margin:0; min-width:34px}
+.c2-chips, .tpl-list{gap:5px}
+.board-wrap{padding:4px 10px 10px}
+.c2-stage{box-shadow:none; border-radius:8px}
+.flow{flex:1; min-height:0; min-width:0; display:flex; flex-direction:column}
+.flow-bar{flex:0 0 auto; display:flex; justify-content:center; gap:4px; padding:10px 12px; border-bottom:1px solid var(--line)}
+.flow-dot, .flow-dot:not(:disabled):active{display:flex; align-items:center; gap:7px; min-width:0; min-height:0; padding:4px 11px; background:none; border:none; box-shadow:none; color:var(--ink-3); font-size:13px; cursor:pointer}
+.flow-dot i{width:23px; height:23px; border-radius:50%; box-shadow:inset 0 0 0 1px var(--rim); display:grid; place-items:center; font-style:normal; font-size:12px; background:#e5eef9; color:#5b7ba2}
+.flow-dot.done i{background:#c1d8f3; color:#365984}
+.flow-dot.on{color:var(--hot); font-weight:700}
+.flow-dot.on i{background:var(--jelly-go); color:#ffffff}
+.flow-main{flex:1; min-height:0; overflow:auto; padding:18px max(24px, calc(50% - 400px)) 24px}
+.flow-main.s4, .flow-main.s5{padding:6px 8px 0; overflow:hidden; display:flex; flex-direction:column}
+.flow-main h3{font-size:20px; margin:0 0 6px; color:#365984}
+.flow-main .hint{font-size:12px}
+.flow-main > textarea, .flow-main > input{width:100%; font-size:13px}
+.flow-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-top:12px}
+.flow-grid.wear{margin-top:6px}
+.flow-card, .flow-card:not(:disabled):active{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:0; min-height:62px; padding:12px 10px; white-space:normal; background:rgba(255,255,255,.8); border-radius:14px; box-shadow:inset 0 0 0 1.5px #d6e4f5, 0 2px 8px rgba(128,171,224,.1); cursor:pointer; text-align:center; color:var(--ink)}
+.flow-card:hover{box-shadow:inset 0 0 0 1.5px #acc9ed, 0 4px 12px rgba(128,171,224,.18)}
+.flow-card.on, .flow-card.on:not(:disabled):active{background:linear-gradient(#ffffff,#e8f1fd); box-shadow:inset 0 0 0 2.5px #7fade5, 0 4px 12px rgba(128,171,224,.2)}
+.flow-card b{font-size:14px}
+.flow-card small{font-size:11.5px; color:var(--ink-2); line-height:1.5; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+.flow-art{height:66px; display:grid; place-items:center}
+.flow-pic{fill:#94b9e7}
+.flow-pic .fr{fill:#f4f8fe; stroke:#afcbed; stroke-width:1.5}
+.flow-face{width:84px; height:84px; border-radius:50%; overflow:hidden; display:grid; place-items:center; color:#ffffff; font-size:28px; font-weight:700}
+.flow-face img{width:100%; height:100%; object-fit:cover; object-position:50% 15%}
+.flow-cloth{width:100%; height:90px; object-fit:contain}
+.flow-name{display:block; font-weight:700; font-size:14px; margin:16px 0 4px}
+.flow-chips{display:flex; flex-wrap:wrap; gap:9px}
+.flow-chip, .flow-chip:not(:disabled):active{min-width:0; min-height:0; padding:7px 15px; font-size:13px; border-radius:18px; color:var(--ink); cursor:pointer}
+.flow-chip.on, .flow-chip.on:not(:disabled):active{background:var(--jelly-on); color:#285893; font-weight:700; box-shadow:inset 0 0 0 2px #7fade5}
+.flow-two{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.flow-two label{display:flex; flex-direction:column; align-items:stretch}
+.flow-two input{width:100%; font-size:13px}
+.flow-foot{flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:9px 14px; border-top:1px solid var(--line); background:var(--page)}
+.flow-foot button{padding:6px 14px; font-size:13px}
+.flow-foot .flow-next{padding:7px 26px; font-weight:700}
+.board-body.c2{gap:0; min-width:0}
+.c2-top{flex:0 0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:4px}
+.c2-top button{min-width:0; padding:3px 9px; font-size:11.5px}
+.c2-top .c2-ex{width:auto; font-weight:400}
+.c2-side.on{color:var(--hot); font-weight:700}
+.no-l > .c2-left, .no-l > .sp-board, .no-r > .c2-fine, .no-r > .sp-fine{display:none}
+.c2-fold{border-bottom:1px solid var(--line); padding:0 0 6px}
+.c2-fold > summary{cursor:pointer; font-weight:700; font-size:12px; padding:4px 0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.c2-fold > * + *{margin-top:5px}
+.layer{display:flex; align-items:center; gap:6px; padding:2px 4px; border-radius:5px; cursor:default; margin-top:2px !important}
+.layer.on{background:#e5f0fd}
+.layer.off .bfig-n, .layer.off .bsw{opacity:.4}
+.eye, .eye:not(:disabled):active{flex:0 0 26px; width:26px; min-width:0; min-height:0; height:24px; padding:0; display:grid; place-items:center; background:none; border:none; box-shadow:none; color:var(--hot); cursor:pointer}
+.eye svg{width:16px; height:16px}
+.eye.off{color:var(--ink-3)}
+.eye:focus-visible{outline:1px dashed var(--hot)}
+.doll-fold{border-radius:9px}
+
+@media (max-width:600px), (max-width:1023px) and (pointer:coarse){
+  .flow-bar{gap:0}
+  .flow-dot{padding:4px 2px; flex:1; flex-direction:column; gap:3px}
+  .flow-dot span{font-size:11px}
+  .flow{display:block}
+  .flow-bar{position:sticky; top:0; z-index:6; background:var(--page); padding:6px 4px}
+  .flow-main{padding:10px 12px 20px; overflow:visible}
+  .flow-main.s4, .flow-main.s5{display:block; padding:4px 6px 12px; overflow:visible}
+  .flow .bright{top:52px}
+  .flow-grid{grid-template-columns:repeat(2,1fr)}
+  .flow-grid.who{grid-template-columns:repeat(3,1fr)}
+  .flow-foot{position:sticky; bottom:0; z-index:5; gap:5px; padding:7px 8px}
+  .flow-foot button{padding:8px 10px; font-size:12px; white-space:nowrap}
+  .flow-foot .flow-next{padding:8px 16px}
+  .s4 ~ .flow-foot .flow-new{display:none}
+  .board-body{display:flex; flex-direction:column; height:auto}
+  .bright{display:block; order:-1; margin-bottom:8px; position:sticky; top:0; z-index:3; background:var(--face)}
+  .vitrine:has(.board-wrap, .flow), .vitrine-body:has(.board-wrap, .flow){overflow:clip !important}
+  .c2-stage{height:42vh; min-height:260px}
+  .board-wrap > .mode-bar{margin:4px 8px 0}
+  .c2-top{overflow-x:auto; flex-wrap:nowrap; padding:4px 0}
+  .c2-top button{flex:0 0 auto; padding:6px 9px}
+  .c2-top .gap, .c2-side{display:none}
+  .bpanel{display:block; padding-right:0; height:auto; max-height:none; overflow:visible}
+  .bpanel > *{margin-bottom:5px}
+  .bpanel input, .bpanel textarea, .bpanel select, .bpanel button{scroll-margin-top:calc(42vh + 40px)}
+}

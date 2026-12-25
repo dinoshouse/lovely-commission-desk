@@ -1,0 +1,10 @@
+/* 科技風：深色介面、細線、方角，標題列左邊有一條亮線 */
+:root{ --r:2px; --rw:3px; --rw2:3px; --rs:2px; --track:.06em; --tbar:40px; color-scheme:dark;
+  --page:#10171d; --card:#141d24; --paper:#0c1217; --sunk:#0c1217; --line:#25323c; --ink:#e3ebef; --ink-2:#a3b3bd; --ink-3:#8a9ba6; --ink-4:#647581; --hot:#3fd0bb; --face:#151e25; --face-lt:#1c2831; --frame:#3a4b57; --shadow:#2a3843; --hairline:#25323c; --hairline-2:#2f3f4a;
+  --bar:linear-gradient(90deg,#3fd0bb 0 4px,#151f27 4px); --bar-line:1px solid #2b3b46; --bar-ink:#e3ebef; --ctl:#8fa3af; --ctl-hot:#3fd0bb; --ctl-line:none; --win-shadow:0 0 0 1px #35505a, 0 14px 40px rgba(0,0,0,.55);
+  --btn:#18232b; --btn-line:1px solid #3a4e5a; --btn-ink:#dbe5ea; --btn-hot:#1d2c35; --go:#3fd0bb; --go-ink:#06211d; --on:#153833; --on-ink:#7fe8d8;
+  --field:#0b1115; --field-line:#3a4e5a; --note:#2a2413; --note-line:#6b5a22; --desk:#0a0f14; --nm:#fff; --nm-shadow:0 1px 3px rgba(0,0,0,.7); --icon-hot:rgba(63,208,187,.13); --dock:#0c1217; --dock-line:1px solid #2b3b46; --dock-ink:#c3d0d8 }
+#mainwin#mainwin .title-bar{ padding-left:18px } #clock{ font-family:ui-monospace,Consolas,Menlo,monospace; letter-spacing:.05em }
+.home-icon .pic{ position:relative } .home-icon:hover, .home-icon:focus-visible{ box-shadow:inset 0 0 0 1px rgba(63,208,187,.55) }
+#mainwin [style*="--c"]{ color-scheme:light } .plinth, .stage-wash{ background:#0c1217 }
+input[type=checkbox] + label::before{ filter:invert(.86) hue-rotate(180deg) } input[type=checkbox]:checked + label::after{ filter:none }

@@ -1,0 +1,86 @@
+/* ============================================================
+   經典
+   早期電腦桌面的樣子：草坡桌布、藍色標題列、綠色開始鍵、方方的灰白按鈕。
+   最後載入，蓋過前面的樣式。想換外觀先改最上面這幾個顏色。
+   ============================================================ */
+:root{
+  --face:#ece9d8; --face-lt:#fffffa; --frame:#5f5e55; --shadow:#aca899;
+  --title-a:#1455c8; --title-b:#3f8cf3;
+  --ink:#1f2430; --ink-2:#4b566b; --ink-3:#66718a; --ink-4:#9aa3b5;
+  --hot:#1a5fc4; --page:#ffffff; --sunk:#f4f7fc; --line:#d5deec;
+  --hairline:#dbe3ef; --hairline-2:#c2cfe2; --tbar:38px;
+}
+body{ background:#5dab35 }
+#mainwin *, #startmenu, #startmenu *, .dialog, .dialog *, #artwin, #artwin *, #toast, #taskbar *{ border-radius:3px !important }
+input[type=range]::-webkit-slider-thumb{ border-radius:50% }
+
+/* ── 桌面 ── */
+#desktop{ background:#7db4ec center/cover }
+#desktop::before{ display:none }
+#hill{ position:absolute; inset:0; width:100%; height:100% }
+body.has-wall #hill{ display:none }
+#home{ align-items:flex-start; justify-content:flex-start; padding:18px 14px }
+.home-icons{ flex-direction:column; flex-wrap:wrap; justify-content:flex-start; align-content:flex-start; gap:12px 10px; max-width:none; height:100% }
+.home-icon, .home-icon:not(:disabled):active{ width:104px; gap:5px; padding:8px 4px 6px; background:none; border:1px solid transparent; box-shadow:none }
+.home-icon .pic, .home-icon .pic img{ width:64px; height:64px }
+.home-icon .nm{ padding:1px 5px; font-size:14px; font-weight:400; color:#fff; text-shadow:0 1px 2px #000,0 0 3px rgba(0,0,0,.75) }
+.home-icon:hover .pic, .home-icon:active .pic{ transform:none }
+.home-icon:hover, .home-icon:focus-visible{ background:rgba(20,80,190,.32); border-color:rgba(255,255,255,.55); outline:none }
+.home-icon:focus-visible .pic{ outline:none }
+.home-icon:hover .nm, .home-icon:focus-visible .nm{ background:#1455c8; text-shadow:none }
+
+/* ── 視窗 ── */
+#mainwin{ background:var(--face); border-radius:8px 8px 0 0; box-shadow:0 0 0 1px #0a3a96, inset 0 0 0 3px #1c62d6, 0 8px 26px rgba(10,30,70,.42); padding:3px }
+#mainwin .title-bar{ padding:6px 6px 6px 11px; border-radius:6px 6px 0 0 !important; background:linear-gradient(#4b94f5,#1559d0 14%,#1c66e0 70%,#1250bd) }
+#mainwin .title-bar-text{ color:#fff; text-shadow:1px 1px 1px #0b2f7a; font-size:13.5px }
+#mainwin .title-bar-controls button{ width:23px; height:21px; border:1px solid #fff; background-color:#cfe0fb; box-shadow:none }
+#mainwin .title-bar-controls button:hover{ background-color:#fff }
+#mainwin .title-bar-controls button[aria-label="Close"]{ background-color:#f2a08a }
+#mainwin .title-bar-controls button[aria-label="Close"]:hover{ background-color:#ffc4b5 }
+.dialog .title-bar{ background:linear-gradient(#4b94f5,#1559d0 14%,#1c66e0 70%,#1250bd) }
+.dialog .title-bar-text{ color:#fff }
+
+/* ── 按鈕 ── */
+#mainwin .stage button:not(.home-icon):not(.rail-row):not(.rec-row):not(.hist-row):not(.tiny):not(.mode):not([role=tab]), .dialog button{
+  background:linear-gradient(#fff,#f3f1e6 70%,#e0dccb); border:1px solid #53709c; box-shadow:none; color:#1b2433; text-shadow:none }
+#mainwin .stage button:not(:disabled):not(.rail-row):not(.rec-row):not(.hist-row):not(.tiny):not(.mode):not([role=tab]):hover, .dialog button:hover{ border-color:#e59700; box-shadow:inset 0 0 0 1px #fbd68a }
+#mainwin .stage button:not(:disabled):not(.rail-row):not(.rec-row):not(.hist-row):not(.tiny):not(.mode):not([role=tab]):active, .dialog button:active{ background:#e3dfce }
+#mainwin .stage button.solid.solid.solid.solid.solid.solid, .dialog button.solid{ background:linear-gradient(#5b9df6,#1d62d4); border-color:#0f449f; color:#fff }
+#mainwin .stage button.tpl.on.on.on.on.on.on, #mainwin .stage button.chtag.on.on.on.on.on.on{ background:#cfe0fb; border-color:#1455c8; color:#0d3d94 }
+#mainwin .stage button:disabled{ opacity:.55 }
+#mainwin .stage button:focus-visible, .dialog button:focus-visible{ outline:1px dotted #111; outline-offset:-4px }
+#mainwin .mode-bar .mode, #mainwin .leaves button{ background:linear-gradient(#fdfdfa,#ebe8da); border:1px solid #a3adbd; border-bottom:none; border-radius:3px 3px 0 0 !important; box-shadow:none; color:#3a4456 }
+#mainwin .mode-bar .mode.on, #mainwin .leaves button[aria-selected="true"]{ background:#fff; color:#0d3d94; font-weight:700; box-shadow:inset 0 3px #f0a02c }
+#mainwin .mode-bar{ border-bottom:1px solid #a3adbd }
+#mainwin .leaves{ border-bottom:1px solid #a3adbd }
+.rail-row[aria-current="true"], .rec-row.on, .rec-row.on:not(:disabled):active{ background:#d6e5fc; box-shadow:inset 0 0 0 1px #7da7e6 }
+.rail-row[aria-current="true"] *{ color:#0d3d94 }
+input:not([type=range]):not([type=checkbox]):not([type=color]), textarea, select{ box-shadow:inset 0 0 0 1px #7f9db9 }
+
+/* ── 工作列 ── */
+#taskbar{ padding:0 0 0 0; gap:6px; background:linear-gradient(#5a96f2,#2563dc 9%,#2258cb 85%,#1941a5); box-shadow:none }
+#startBtn, #startBtn:not(:disabled):active{ height:100%; padding:0 20px 0 13px; border:none; border-radius:0 12px 12px 0 !important; background:linear-gradient(#7cc56c,#3f9a35 14%,#3a8f31 75%,#2a6f24); box-shadow:inset -2px 0 4px rgba(0,0,0,.28); color:#fff; font-size:15px; text-shadow:1px 1px 2px rgba(0,0,0,.55) }
+#startBtn:hover, #startBtn[aria-expanded="true"]{ filter:brightness(1.09) }
+#startBtn .hh{ color:#ffe07a }
+#homeBtn, .taskbtn, .taskbtn:not(:disabled):active{ height:28px; border:none; background:linear-gradient(#6aa3f6,#3a76e4); box-shadow:inset 0 0 0 1px rgba(255,255,255,.25); color:#fff; font-size:12.5px }
+#homeBtn:hover, .taskbtn:hover{ background:#6aa3f6 }
+#taskbar .taskbtn[aria-pressed="true"], #taskbar .taskbtn[aria-pressed="true"]:active{ background:#1a4bb0; color:#fff; box-shadow:inset 1px 1px 3px rgba(0,0,0,.45) }
+.taskbtn .pix{ width:18px; height:18px }
+#taskbar .tsep{ display:none }
+.tray{ height:100%; padding:0 14px; border-radius:0 !important; background:linear-gradient(#5cc0f5,#1994e2 12%,#1586d3); box-shadow:inset 1px 0 #0f5fae; color:#fff; font-size:12.5px }
+#full{ color:#ffe07a }
+
+/* ── 開始選單 ── */
+#startmenu{ left:0; width:250px; padding:0; background:#fff; border-radius:6px 6px 0 0 !important; box-shadow:0 0 0 1px #1a4bb0, 0 6px 20px rgba(10,30,70,.4); overflow:hidden }
+#startmenu .spine{ margin:0; width:30px; border-radius:0 !important; background:linear-gradient(0deg,#1250bd,#4b94f5); font-size:13px; letter-spacing:0; transform:none; display:block; writing-mode:horizontal-tb; text-align:center; line-height:1.35; word-break:break-all; padding:12px 8px; box-sizing:border-box }
+#startmenu .items{ padding:5px }
+#startmenu .items button{ padding:7px 9px; font-size:13px }
+#startmenu .items button:hover:not([disabled]){ background:#1455c8; color:#fff }
+#startmenu .items .pix{ width:22px; height:22px }
+#toast{ background:#ffffe1; color:#1f2430; box-shadow:0 0 0 1px #6b6b5a, 0 4px 12px rgba(0,0,0,.25) }
+
+@media (max-width:1023px){
+  .home-icons{ gap:8px 6px }
+  .home-icon .nm{ font-size:13.5px }
+  #mainwin{ border-radius:0 }
+}

@@ -1,0 +1,165 @@
+/* ============================================================
+   各分頁
+   委託記帳、訊息產生、參考圖庫、成品收藏、平台備忘。
+   角色櫥窗的樣式在 版面與零件.css。
+   ============================================================ */
+
+/* ── 共用 ─────────────────────────────────────────── */
+.chk{ display:inline-block; font-size:11.5px; white-space:nowrap; line-height:13px }
+.chk label{ cursor:pointer }
+.led-table .chk label{ margin-left:13px }
+.gap{ flex:1 }
+.hint{ font-size:10.5px; color:var(--ink-3); line-height:1.6 }
+.w70{ width:74px }
+.w100{ width:100% }
+input.sub{ font-size:10.5px; color:var(--ink-2); margin-top:2px }
+
+/* ── 委託記帳 ─────────────────────────────────────── */
+.ledger{ flex:1; min-height:0; display:flex; flex-direction:column; padding:8px 10px 10px; gap:7px }
+.led-top{ flex:0 0 auto; display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:9px }
+
+.budget{ background:var(--face); padding:8px 10px;
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #ffffff,
+              inset -2px -2px var(--shadow), inset 2px 2px var(--face-lt) }
+.budget-head{ display:flex; align-items:baseline; gap:6px }
+.budget-head .big{ font-size:17px; font-weight:700; color:var(--hot) }
+.budget-head .of{ font-size:11px; color:var(--ink-2) }
+.budget-bar{ height:16px; margin:7px 0 5px; background:var(--paper); padding:2px;
+  box-shadow: inset 1px 1px var(--frame), inset -1px -1px #ffffff }
+.budget-bar i{ display:block; height:100%; background:var(--hot);
+  background-image:repeating-linear-gradient(90deg,transparent 0 4px, rgba(255,255,255,.4) 4px 6px) }
+.budget-bar.over i{ background:#d8402a }
+.budget-foot{ display:flex; align-items:center; gap:7px; font-size:11px; color:var(--ink-2) }
+.budget-foot .warn{ color:#c42a14; font-weight:700 }
+
+.led-set{ background:var(--face); padding:8px 10px; display:flex; flex-direction:column; gap:5px;
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #ffffff,
+              inset -2px -2px var(--shadow), inset 2px 2px var(--face-lt) }
+.set-row{ display:flex; align-items:center; gap:5px; font-size:11px }
+.set-row .k{ font-family:var(--pixel); font-size:11px; color:var(--ink-2); white-space:nowrap }
+
+.led-hist{ background:var(--face); padding:8px 9px; display:flex; flex-direction:column; min-height:0;
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #ffffff,
+              inset -2px -2px var(--shadow), inset 2px 2px var(--face-lt) }
+.hist-list{ flex:1; min-height:0; max-height:78px; margin-top:4px; background:var(--paper); padding:2px;
+  box-shadow: inset 1px 1px var(--frame), inset -1px -1px #ffffff }
+.hist-row{ display:flex; width:100%; padding:2px 6px; font-size:11px; background:none;
+  border:none; box-shadow:none; min-height:0; text-align:left; color:var(--ink) }
+.hist-row:active{ box-shadow:none }
+.hist-row:hover{ background:#f2f6fb }
+.hist-row.on{ background:var(--title-a); color:#ffffff }
+.hist-row .m{ flex:1; font-family:var(--pixel) }
+.hist-row.over .v{ color:#c42a14 }
+.hist-row.on .v{ color:#ffffff }
+
+.led-head{ flex:0 0 auto; display:flex; align-items:center; gap:8px }
+.led-table{ flex:1; min-height:0; background:var(--paper);
+  box-shadow: inset 1px 1px var(--frame), inset -1px -1px #ffffff,
+              inset 2px 2px var(--shadow), inset -2px -2px var(--face-lt) }
+.led-table table{ width:100%; border-collapse:collapse; font-size:11.5px }
+.led-table th{
+  position:sticky; top:0; z-index:2; text-align:left; padding:4px 6px; font-weight:700;
+  font-size:10.5px; color:var(--ink-2); background:var(--face);
+  box-shadow: inset -1px -1px var(--shadow), inset 1px 1px #ffffff;
+}
+.led-table td{ padding:3px 5px; border-bottom:1px dotted var(--hairline-2); vertical-align:top }
+.led-table td.mid{ text-align:center; vertical-align:middle }
+.led-table td.twd{ text-align:right; white-space:nowrap; color:var(--hot); font-size:11px }
+.led-table td.empty{ text-align:center; color:var(--ink-3); padding:22px }
+.led-table input, .led-table select{ font-size:11px; padding:1px 3px }
+.led-table input[type=date]{ width:104px }
+.led-table input.wide{ width:100% }
+.led-table input.late{ color:#c42a14; font-weight:700 }
+.led-table td.amt{ display:flex; gap:3px; align-items:center }
+
+.led-table select.stsel{ font-size:10.5px }
+
+.chpick{ display:flex; flex-wrap:wrap; gap:2px; max-width:118px }
+.chtag{ min-width:0; padding:1px 5px; font-size:10px; line-height:1.4 }
+.chtag.on{ background:var(--title-a); color:#ffffff;
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #b4cce9 }
+
+/* ── 訊息產生 ─────────────────────────────────────── */
+.msg{ flex:1; min-height:0; display:grid; grid-template-columns:auto auto 1fr 1fr; gap:8px; padding:8px 10px 10px }
+.msg-form{ display:flex; flex-direction:column; gap:5px; padding-right:4px }
+.msg-form > *{ flex-shrink:0 }
+.msg-form .eyebrow{ margin-top:4px }
+.tpl-list{ display:flex; flex-wrap:wrap; gap:3px }
+.tpl{ min-width:0; padding:2px 8px; font-size:11px }
+.tpl.on{ background:var(--title-a); color:#ffffff; font-weight:700;
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #b4cce9 }
+.mfield{ display:flex; flex-direction:column; gap:2px }
+.mfield label{ font-size:11px; color:var(--ink-2) }
+.mfield input, .mfield textarea{ width:100%; font-size:11.5px }
+.mfield textarea{ resize:vertical }
+.mtoggles{ display:flex; flex-direction:column; gap:3px; background:var(--face); padding:6px 8px;
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #ffffff }
+.msg-out{ margin-top:0 !important; min-height:0 }
+.msg-out .bar .chars{ font-size:10px; color:#e2ebf6 }
+.text.out{ user-select:text }
+
+/* ── 圖庫與成品 ───────────────────────────────────── */
+.gal{ flex:1; min-height:0; display:flex; flex-direction:column; gap:7px; padding:8px 10px 10px }
+.gal-bar{ flex:0 0 auto; display:flex; align-items:center; gap:5px }
+.gal-bar input.search{ width:210px }
+.gal-grid{ flex:1; min-height:0; display:grid; gap:8px; overflow:auto;
+  grid-template-columns:repeat(5, minmax(0,1fr)); align-content:start }
+.gal-empty{ grid-column:1/-1; text-align:center; color:var(--ink-3); padding:34px; font-size:12px }
+.gal-card{ display:flex; flex-direction:column; gap:3px; background:var(--face); padding:5px;
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #ffffff,
+              inset -2px -2px var(--shadow), inset 2px 2px var(--face-lt) }
+.gal-thumb{ position:relative; aspect-ratio:1; background:var(--paper); overflow:hidden;
+  box-shadow: inset 1px 1px var(--frame), inset -1px -1px #ffffff }
+.gal-thumb img{ width:100%; height:100%; object-fit:cover; cursor:zoom-in }
+.ai-tag{ position:absolute; left:3px; top:3px; padding:0 4px; font-family:var(--pixel);
+  font-size:9px; background:var(--title-a); color:#ffffff }
+.gal-card input, .gal-card select{ font-size:10.5px; padding:1px 3px; width:100% }
+.gal-row{ display:flex; align-items:center; gap:4px }
+.gal-row .k{ font-family:var(--pixel); font-size:10px; color:var(--ink-2); white-space:nowrap }
+
+.work-grid{ flex:1; min-height:0; display:grid; gap:9px; overflow:auto;
+  grid-template-columns:repeat(2, minmax(0,1fr)); align-content:start }
+.work-card{ display:flex; gap:8px; background:var(--face); padding:7px;
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #ffffff,
+              inset -2px -2px var(--shadow), inset 2px 2px var(--face-lt) }
+.work-thumb{ flex:0 0 132px; aspect-ratio:3/4; background:var(--paper); overflow:hidden;
+  box-shadow: inset 1px 1px var(--frame), inset -1px -1px #ffffff }
+.work-thumb img{ width:100%; height:100%; object-fit:cover; cursor:zoom-in }
+.work-form{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px }
+.work-form input, .work-form select{ font-size:10.5px; padding:1px 3px; min-width:0 }
+.credit{ margin-top:auto; background:var(--paper); padding:5px 7px;
+  box-shadow: inset 1px 1px var(--frame), inset -1px -1px #ffffff }
+.credit-head{ display:flex; align-items:center; gap:6px; margin-bottom:3px }
+.credit-text{ margin:0; font-family:var(--body); font-size:11.5px; line-height:1.7;
+  white-space:pre-wrap; word-break:break-word; user-select:text }
+
+/* ── 平台備忘 ─────────────────────────────────────── */
+.notes{ flex:1; min-height:0; overflow:auto; padding:9px 11px 12px;
+  display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; align-content:start }
+
+/* ── 模式切換（AI 生成 / 模板填空） ───────────────── */
+.mode-bar{ display:flex; gap:3px; margin-bottom:4px }
+.mode-bar .mode{ min-width:0; flex:1; padding:3px 8px; font-size:11.5px }
+.mode-bar .mode.on{
+  background:var(--title-a); color:#ffffff; font-weight:700;
+  box-shadow: inset -1px -1px var(--frame), inset 1px 1px #b4cce9;
+}
+
+/* ── AI 委託生成 ──────────────────────────────────── */
+
+/* 左欄是彈性排版，空間不夠時預設會把每個子元素壓扁，
+   輸入框首當其衝會縮成一條線打不了字。一律不准縮，改成整欄捲動。 */
+
+.gen-drop{
+  display:flex; flex-direction:column; gap:5px; padding:6px; background:var(--sunk);
+  box-shadow: inset 1px 1px var(--frame), inset -1px -1px #ffffff;
+}
+.gen-drop.over{ background:#e9f0f8; box-shadow: inset 1px 1px var(--hot), inset -1px -1px #ffffff }
+.gen-addimg{ padding:5px; font-size:11px }
+
+/* vitrine-body 是 flex，這裡不寫 flex:1 就只會撐到內容寬度，3D 畫布跟著變窄 */
+
+/* ── 畫布板（2D） ─────────────────────────────── */
+
+/* 看圖擺小人 */
+

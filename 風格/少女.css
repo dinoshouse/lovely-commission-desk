@@ -1,0 +1,11 @@
+/* 少女款：奶油白、玫瑰粉，格紋和圓圓的按鈕，開始鍵是薄荷綠 */
+:root{ --r:11px; --rw:20px; --rw2:16px; --rs:15px; --track:.04em; --tbar:42px;
+  --page:#fffdfb; --card:#fff; --sunk:#fdf2f2; --line:#f3dce0; --ink:#5c3d49; --ink-2:#7c5564; --ink-3:#855e6d; --hot:#dc7893;
+  --bar:repeating-linear-gradient(90deg,rgba(255,255,255,.42) 0 11px,transparent 11px 22px),repeating-linear-gradient(0deg,rgba(255,255,255,.42) 0 11px,transparent 11px 22px),#f6c3cd; --bar-line:2px dashed #fff; --bar-ink:#7a3a50;
+  --ctl:#fff; --ctl-hot:#fbe0c0; --ctl-line:1.5px solid #dc7893; --win-shadow:0 0 0 2px #efa9b8, 0 10px 28px rgba(110,50,70,.22);
+  --btn:#fff; --btn-line:1.5px solid #efc3cc; --btn-ink:#74485a; --btn-hot:#fff1f1; --go:#c9506f; --go-ink:#fff; --on:#fde3e6; --on-ink:#a83558;
+  --field:#fff; --field-line:#e5b6c1; --note:#fff7e2; --note-line:#f0d9a2; --desk:#fbe4e4; --nm:#6b3a4d; --nm-shadow:0 0 4px #fff,0 0 4px #fff,0 0 7px #fff; --icon-hot:rgba(255,255,255,.55); --dock:#fff8f5; --dock-line:2px dashed #efa9b8; --dock-ink:#74485a;
+  --body:"Hiragino Maru Gothic ProN","Yuanti TC","jf-openhuninn-2.0","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif }
+#taskbar #startBtn, #taskbar #startBtn:not(:disabled):active{ background:#3f8a72 }
+#mainwin#mainwin .title-bar-text{ align-self:center; padding:2px 13px; background:#fff; border-radius:12px !important } #mainwin#mainwin .title-bar-controls button{ width:24px; border-radius:50% !important }
+#mainwin#mainwin .stage .flow-card.flow-card{ border-width:1.5px }

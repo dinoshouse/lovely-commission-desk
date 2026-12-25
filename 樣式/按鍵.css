@@ -1,0 +1,32 @@
+/* ============================================================
+   按鍵
+   薄薄的半透明＋淡框，後面的背景會透出來。不加反光和陰影，才不會像塑膠。
+   ============================================================ */
+:root{
+  --jelly:rgba(255,255,255,.68);
+  --jelly-on:rgba(215,228,243,.72);
+  --jelly-go:linear-gradient(#94b4db,#7da1cc);
+  --rim:rgba(167,191,221,.75);
+}
+button{ background:var(--jelly); border:none; border-radius:8px; color:#4e6581; text-shadow:none;
+  box-shadow:inset 0 0 0 1px var(--rim) }
+button:hover:not(:disabled){ filter:brightness(1.02) saturate(1.25) }
+button:not(:disabled):active{ background:var(--jelly-on); box-shadow:inset 0 0 0 1px var(--rim); text-shadow:none }
+button:focus{ outline:none } button:focus-visible{ outline:2px solid rgba(125,162,207,.55); outline-offset:1px }
+button:disabled, button:disabled:hover{ color:#afbdcf; text-shadow:none; opacity:.75 }
+
+/* 選起來的：淡，字用深色才清楚 */
+button.chtag.on, button.tpl.on, .mode-bar .mode.on, button.mini.solid, button.taskbtn[aria-pressed="true"],
+button.chtag.on:not(:disabled):active, button.tpl.on:not(:disabled):active, .mode-bar .mode.on:not(:disabled):active, button.mini.solid:not(:disabled):active{
+  background:var(--jelly-on); color:#3b5a80; font-weight:700; text-shadow:none;
+  box-shadow:inset 0 0 0 1.5px rgba(111,152,201,.8) }
+/* 主要的那一顆 */
+button.solid:not(.mini), button.solid:not(.mini):not(:disabled):active{ background:var(--jelly-go); color:#ffffff; font-weight:700; text-shadow:0 1px 2px rgba(53,84,122,.65);
+  box-shadow:inset 0 0 0 1px rgba(97,138,187,.65) }
+button.solid:not(.mini):disabled{ opacity:.45 }
+.title-bar-controls button{ border-radius:4px }
+#taskbar{ background:rgba(242,246,251,.62); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); box-shadow:inset 0 1px rgba(255,255,255,.95) }
+.tray{ background:rgba(255,255,255,.5); border-radius:8px; box-shadow:inset 0 0 0 1px var(--rim) }
+ .msg-form, .leaf, .rail-list{ padding-left:2px }
+ .tpl-list{ gap:5px }
+img.pix{ image-rendering:pixelated; display:block }

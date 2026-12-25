@@ -1,0 +1,203 @@
+/* ============================================================
+   清爽
+   桌面圖示，還有「視窗裡面少一點框、多一點留白」。
+   放在其他樣式後面載入，把 98 風格的立體框收到只剩視窗、按鈕和輸入框。
+   ============================================================ */
+:root{ --page:#fbfcfe; --line:#e1e8f0 }
+
+/* ── 桌面 ─────────────────────────────────────────── */
+#home{ position:absolute; inset:0; display:none; flex-direction:column; align-items:center;
+  justify-content:center; gap:34px; padding:20px; overflow:auto }
+body.on-home #home{ display:flex }
+
+.home-icons{ display:flex; flex-wrap:wrap; justify-content:center; gap:26px 30px; max-width:640px }
+.home-icon, .home-icon:not(:disabled):active{ width:120px; min-width:0; min-height:0; padding:0; background:none; border:none; box-shadow:none;
+  display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer }
+.home-icon .pic{ width:96px; height:96px; transition:transform .18s ease-out }
+.home-icon .pic img{ width:96px; height:96px }
+.home-icon .nm{ font-size:15px; font-weight:700; color:#445a76; text-shadow:1px 0 #ffffff,-1px 0 #ffffff,0 1px #ffffff,0 -1px #ffffff }
+.home-icon:hover .pic{ transform:translateY(-5px) }
+.home-icon:active .pic{ transform:translateY(3px) }
+.home-icon:focus{ outline:none } .home-icon:focus-visible .pic{ outline:2px dashed var(--hot); outline-offset:4px }
+
+ 
+
+/* ── 工作列 ───────────────────────────────────────── */
+#homeBtn{ font-weight:400 }
+.startbtn, .taskbtn{ min-width:0 }
+.taskbtn svg{ width:14px; height:14px; color:var(--hot) }
+#full{ color:#c42a14 }
+
+/* ── 視窗裡面 ─────────────────────────────────────── */
+#mainwin .tabpanel{ background:var(--page); box-shadow:none; border:none; padding:0 }
+#mainwin .stage{ inset:0 }
+.vitrine-body{ background:var(--page) }
+.eyebrow{ font-family:var(--body); font-size:12px; font-weight:700 }
+
+/* 欄和欄之間：平常幾乎看不見，滑過去才亮 */
+.split{ flex:0 0 13px; width:13px; align-self:stretch; cursor:col-resize; touch-action:none; position:relative }
+.split::before{ content:""; position:absolute; left:6px; top:0; bottom:0; width:1px; background:var(--line) }
+.split::after{ content:""; position:absolute; left:4px; top:50%; width:5px; height:34px; margin-top:-17px; border-radius:3px; background:#c5d3e4 }
+.split:hover::before, .split.on::before, .split:focus-visible::before{ background:var(--hot); width:2px }
+.split:hover::after, .split.on::after{ background:var(--hot) }
+.split:focus{ outline:none }
+@media (min-width:601px) and (pointer:fine), (min-width:1024px){
+  .sided{ flex:0 0 var(--side) !important; width:var(--side); min-width:0 }
+}
+
+/* ── 角色櫥窗 ─────────────────────────────────────── */
+.rail, .plinth{ border-right:none }
+.rail{ padding:14px 0 12px 12px }
+.rail-list{ background:none; box-shadow:none; padding:0 0 0 1px; gap:2px; overflow-y:auto }
+.rail-row{ padding:6px 7px; border-radius:6px }
+.rail-row .nm{ font-size:12.5px }
+.medal{ flex-basis:30px; height:30px; border-radius:50%; box-shadow:none }
+.plinth{ padding:14px 0 12px }
+.plinth .glass{ box-shadow:none; background:#f6f9fc; border-radius:8px }
+.plinth .glass::before, .plinth .case{ display:none }
+.plinth .caption .name{ display:none }
+.folio{ padding:14px 18px 12px 8px }
+.folio-head{ padding-bottom:10px }
+.folio-head h2{ font-size:22px }
+.folio-head .meta{ font-family:var(--body); font-size:12.5px }
+.leaves{ gap:4px; padding:0; border-bottom:1px solid var(--line) }
+.leaves button, .leaves button[aria-selected="true"], .leaves button:not(:disabled):active{
+  background:none; border:none; box-shadow:none; min-height:0; padding:6px 11px 8px; font-size:13px; color:var(--ink-2) }
+.leaves button[aria-selected="true"]{ color:var(--hot); box-shadow:inset 0 -3px var(--hot) }
+.leaves button:hover{ color:var(--hot) }
+.leaf{ background:none; box-shadow:none; padding:14px 2px 4px }
+.blk .rule{ background:none }
+.blk .ct{ display:none }
+.spec{ border-bottom:1px solid var(--line); padding:7px 2px }
+.spec dt{ font-family:var(--body); font-size:12px }
+.spec dd{ font-size:13.5px }
+.spec.void{ display:none }
+.duo > .col:last-child{ border-left-color:var(--line) }
+
+/* 清單拉到很窄：只留頭像（手機不用） */
+@media (min-width:601px) and (pointer:fine), (min-width:1024px){
+  .rail.slim .txt, .rail.slim .eyebrow, .rail.slim .pager .of{ display:none }
+  .rail.slim{ padding-left:6px }
+  .rail.slim .rail-row{ min-width:0; justify-content:center; padding:5px 0 }
+  .rail.slim .rail-foot button{ min-width:0; padding:3px 0; font-size:0 }
+  .rail.slim .rail-foot button::before{ content:"＋"; font-size:14px }
+}
+
+/* ── 其他頁：外層的立體框拿掉，留淡淡的線 ───────────── */
+.ledger, .msg{ padding:14px 16px }
+.budget, .led-set, .led-hist{ background:#f6f9fc; box-shadow:none; border-radius:8px; padding:11px 14px }
+.led-table{ box-shadow:none; border:1px solid var(--line) }
+.led-table th{ box-shadow:none; background:#f6f9fc; border-bottom:1px solid var(--line) }
+
+.notes{ background:none }
+
+/* ── 圖庫 ─────────────────────────────────────────── */
+.pics{ flex:1; min-height:0; display:flex; flex-direction:column; padding-top:10px } .pics .mode-bar{ flex:0 0 auto; width:260px; margin:0 10px }
+.gal-grid{ grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) } .work-grid{ grid-template-columns:repeat(auto-fill,minmax(330px,1fr)) }
+.gal-card, .work-card{ background:#f6f9fc; box-shadow:none; border-radius:8px }
+
+/* ── 視窗、輸入框：跟按鍵同一種清透感，不要深色立體邊 ── */
+#mainwin, #startmenu{ border-radius:14px; background:rgba(243,247,252,.82); overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95), 0 0 0 1px rgba(167,191,221,.6), 0 12px 34px rgba(130,159,194,.24) }
+#mainwin .title-bar{ padding:6px 8px 6px 12px; border-radius:10px 10px 0 0;
+  background:rgba(223,233,246,.7) }
+#mainwin .title-bar-text{ color:#405f85; text-shadow:0 1px rgba(255,255,255,.85); font-size:13px }
+#mainwin .title-bar-controls{ gap:4px } #mainwin .title-bar-controls button{ width:22px; height:19px; background-color:rgba(255,255,255,.75); border-radius:7px }
+#startmenu .spine{ border-radius:10px; background:linear-gradient(0deg,#a2bddf,#d3e1f2) }
+#startmenu .items button{ background:none; box-shadow:none; color:var(--ink) } #startmenu .items button:hover:not([disabled]){ background:var(--jelly-on); color:#3b5a80 }
+
+input:not([type=range]):not([type=checkbox]):not([type=color]), textarea, select{ border:none; border-radius:7px; background-color:rgba(255,255,255,.92);
+  box-shadow:inset 0 0 0 1px #c8d6e7, inset 0 2px 4px rgba(158,185,218,.12) }
+input:not([type=range]):not([type=checkbox]):not([type=color]):focus, textarea:focus, select:focus{ outline:none; box-shadow:inset 0 0 0 2px #9fbadc }
+.hangul, #mainwin .hangul{ background:#ffffff; border-radius:10px; box-shadow:inset 0 0 0 1px #d4dfec; overflow:hidden }
+.hangul .bar{ background:#eff4fa !important; color:#3b5a80 } .hangul .bar span{ color:#3b5a80 }
+.hangul .text{ box-shadow:none !important; background:none }
+.mtoggles, .gen-drop, .budget, .led-set, .led-hist{ background:#f6f9fc; border-radius:9px; box-shadow:inset 0 0 0 1px #e2e9f2 }
+
+.rail-row[aria-current="true"]{ background:var(--jelly-on); box-shadow:inset 0 0 0 1.5px #a1bcde; border-radius:9px }
+.rail-row[aria-current="true"] *{ color:#3b5a80 }
+.rail-row[aria-current="true"] .mono{ color:#ffffff }
+#toast{ border-radius:18px }
+.hangul .bar .ko, .hangul .bar .zh, .hangul .bar .chars, .hangul .bar .chk label{ color:#3b5a80 }
+.rail-row[aria-current="true"] .sub{ color:#67809f }
+#mainwin .title-bar-controls button{ background-position:center; padding:0; min-width:0; min-height:0 }
+#toast{ box-shadow:0 0 0 1px rgba(167,191,221,.7), 0 6px 18px rgba(130,159,194,.28); background:rgba(248,250,253,.95); color:#3b5a80 }
+.led-hist *{ box-shadow:none }
+.hist-row, .hist-row:not(:disabled):active{ background:none; box-shadow:none; color:var(--ink) }
+.hist-row[aria-pressed="true"], .hist-row.on, .hist-row[aria-current="true"]{ background:var(--jelly-on); color:#3b5a80 }
+.budget *{ box-shadow:none }
+/* 滑桿 */
+input[type=range]{ -webkit-appearance:none; appearance:none; height:18px; background:none; cursor:pointer }
+input[type=range]::-webkit-slider-runnable-track{ height:6px; border-radius:3px; background:linear-gradient(#d1deee,#ecf2f9); box-shadow:inset 0 0 0 1px #c2d2e5 }
+input[type=range]::-moz-range-track{ height:6px; border-radius:3px; background:linear-gradient(#d1deee,#ecf2f9); box-shadow:inset 0 0 0 1px #c2d2e5 }
+input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:16px; height:16px; margin-top:-5px; border:none; border-radius:50%; transform:none;
+  background:#ffffff; box-shadow:0 0 0 1px #99b6d9, 0 1px 4px rgba(115,151,195,.35) }
+input[type=range]::-moz-range-thumb{ width:16px; height:16px; border:none; border-radius:50%;
+  background:#ffffff; box-shadow:0 0 0 1px #99b6d9, 0 1px 4px rgba(115,151,195,.35) }
+input:not([type=range]):not([type=checkbox]):not([type=color]), select{ padding-left:7px; min-height:24px }
+textarea{ padding:6px 8px }
+.led-table td.amt{ white-space:nowrap } .led-table td.amt input{ width:58px }
+.hist-list, .led-hist .hist-list{ background:none } .hist-row{ border-radius:6px } .hist-row.on .v{ color:#3b5a80 }
+.budget-bar{ height:12px; padding:0; border-radius:6px; background:#e9f0f9; overflow:hidden } .budget-bar i{ background:#9fbcdf; border-radius:6px }
+.led-table th{ box-shadow:none }
+@media (min-width:601px) and (pointer:fine), (min-width:1024px){
+  .led-table td.amt{ display:table-cell }
+  .led-table td.amt > *{ vertical-align:middle }
+  .led-table td:first-child{ width:112px }
+  .led-table input.w100{ width:100%; min-width:0; box-sizing:border-box; display:block; margin-bottom:3px }
+  .led-table input.wide{ box-sizing:border-box }
+  .led-table .stsel, .led-table td select{ min-width:62px }
+}
+/* 勾選框：白底上也看得到 */
+input[type=checkbox] + label::before{ background:#ffffff; border-radius:4px; box-shadow:inset 0 0 0 1px #aec4df }
+
+/* ── 照畫師的表格填 ── */
+
+ 
+
+.form-warn{ padding:10px 14px; border-radius:10px; background:#fff8e3; box-shadow:inset 0 0 0 1px #f1dba4; font-size:12.5px; line-height:1.7; color:#6d4c12 }
+.form-warn div{ padding-left:13px; position:relative } .form-warn div::before{ content:"・"; position:absolute; left:0 }
+.form-card{ border-radius:10px; background:#ffffff; box-shadow:inset 0 0 0 1px #d4dfec; overflow:hidden }
+.form-head{ display:flex; align-items:center; gap:8px; padding:6px 8px 6px 12px; background:#eff4fa; color:#3b5a80 }
+.form-name{ flex:1; min-width:0; font-size:12.5px; line-height:1.5 } .form-name span{ margin-left:8px; font-size:11.5px; color:#687e99 }
+
+.form-two{ display:grid; grid-template-columns:1fr 1fr; font-size:13px; line-height:1.75 }
+.form-two > div{ padding:9px 12px; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text } .form-two .zh{ color:var(--ink-2); font-size:12.5px; border-left:1px solid #e8eef6 }
+
+/* ── 委託紀錄&成品 ────────────────────────────────── */
+.rec{ flex:1; min-height:0; display:flex; padding:10px 6px 10px 12px }
+.rec-side{ flex:0 0 250px; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px }
+.rec-side .solid{ padding:7px } .rec-side input{ width:100% }
+.rec-list{ flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:3px; padding:1px }
+.rec-row, .rec-row:not(:disabled):active{ flex:0 0 auto; display:flex; align-items:center; gap:10px; width:100%; min-width:0; min-height:0; padding:7px 8px; background:none; box-shadow:none; border-radius:10px; text-align:left; color:var(--ink); cursor:pointer }
+.rec-row:hover{ background:#f3f7fc } .rec-row.on, .rec-row.on:not(:disabled):active{ background:var(--jelly-on); box-shadow:inset 0 0 0 1.5px #a1bcde }
+.rec-th{ flex:0 0 50px; height:50px; border-radius:9px; overflow:hidden; display:grid; place-items:center; background:#eff4fa; color:#9fb7d5; font-size:20px }
+.rec-th img{ width:100%; height:100%; object-fit:cover; object-position:50% 20% }
+.rec-tx{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px }
+.rec-tx b, .rec-tx small{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } .rec-tx b{ font-size:13px } .rec-tx small{ font-size:11.5px; color:var(--ink-2) }
+.rec-st{ font-size:10.5px; padding:1px 8px; border-radius:9px; background:#ffffff; color:#687e99; box-shadow:inset 0 0 0 1px #d4dfec } .rec-st.s4{ background:#e6f6ef; color:#2f7a63; box-shadow:none }
+.rec-main{ flex:1; min-width:0; min-height:0; overflow:auto; padding:2px 14px 24px 10px; font-size:13px }
+.rec-back{ display:none }
+.rec-head{ display:flex; align-items:center; gap:10px } .rec-nm{ flex:1; min-width:0; display:flex; align-items:center; gap:8px } .rec-ti{ font-size:22px; line-height:1.2 }
+#mainwin .rec-nm input{ flex:1; min-width:0; font-size:19px; font-weight:700; color:#445a76; background:none; box-shadow:none; padding:3px 4px; min-height:34px } #mainwin .rec-nm input:hover, #mainwin .rec-nm input:focus{ background:#ffffff; box-shadow:inset 0 0 0 1px #c8d6e7 }
+.rec-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:6px 0 12px } .rec-who{ font-size:13px; margin-right:4px } .rec-link{ font-size:12px; color:var(--hot) }
+.rec-acts .mini{ padding:4px 10px; font-size:12px }
+.rec-facts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px 14px; margin:0; padding:11px 14px; background:#f6f9fc; border-radius:10px }
+.rec-facts dt{ font-size:11px; color:var(--ink-2) } .rec-facts dd{ margin:1px 0 0; font-size:13px; font-variant-numeric:tabular-nums }
+.rec-sec{ display:flex; align-items:center; gap:10px; margin:20px 0 7px } .rec-sec h4{ margin:0; font-size:15px; color:#445a76 } .rec-sec .mini{ padding:3px 10px; font-size:12px }
+.rec-main .form-card{ margin-bottom:9px } .form-two.one{ grid-template-columns:1fr } .rec-none{ padding:8px 12px; font-size:12px; color:var(--ink-3) }
+.rec-main .hint, .rec-new .hint{ font-size:12px } .rec-main textarea{ width:100%; font-size:13px }
+.rec-pics{ display:flex; flex-wrap:wrap; gap:10px } .rec-pic{ position:relative; width:130px; display:flex; flex-direction:column; gap:4px }
+.rec-pic img{ width:130px; height:160px; object-fit:cover; object-position:50% 20%; border-radius:10px; background:#ffffff; box-shadow:0 0 0 1px #d4dfec; cursor:zoom-in }
+.rec-pics.big{ margin-bottom:8px } .rec-pics.big .rec-pic{ width:auto } .rec-pics.big img{ width:auto; max-width:100%; height:240px; object-fit:contain }
+.rec-pic .tiny{ position:absolute; right:5px; top:5px; background:rgba(255,255,255,.9) }
+.rec-tl{ list-style:none; margin:0; padding:0 0 0 6px } .rec-tl li{ position:relative; display:flex; gap:12px; padding:0 0 12px 16px; border-left:2px solid #dbe4f0 } .rec-tl li:last-child{ border-color:transparent; padding-bottom:0 }
+.rec-tl li::before{ content:""; position:absolute; left:-6px; top:4px; width:10px; height:10px; border-radius:50%; background:#9fbcdf }
+.rec-tl time{ flex:0 0 84px; color:var(--ink-2); font-size:12px; font-variant-numeric:tabular-nums } .rec-tl p{ margin:3px 0 0; white-space:pre-wrap } .rec-tl .zh{ color:var(--ink-2) }
+.rec-new{ flex:1; min-height:0; overflow:auto; padding:14px max(20px, calc(50% - 340px)) 0; display:flex; flex-direction:column; gap:7px } .rec-new > *{ flex-shrink:0 }
+.rec-new h3{ margin:0 0 4px; font-size:19px; color:#445a76 } .rec-new .eyebrow{ margin-top:6px; font-size:13px; font-weight:700 } .rec-paste{ width:100%; font-size:13px; resize:vertical }
+.rec-new > .mini{ align-self:flex-start; padding:5px 12px }
+.rec-see{ display:flex; flex-wrap:wrap; gap:6px } .rec-see > div{ flex:1 1 100% } .rec-bit{ padding:4px 11px; border-radius:9px; background:#f6f9fc; font-size:12.5px } .rec-bit small{ margin-right:6px; color:var(--ink-3) }
+.rec-foot{ position:sticky; bottom:0; margin-top:auto; display:flex; justify-content:flex-end; gap:8px; padding:10px 0; background:var(--page) } .rec-foot button{ padding:7px 22px; font-size:13px }
+.rec-pics.mine{ margin-bottom:10px } .rec-kind{ width:100% }
+.credit, .credit-text{ box-shadow:none !important; border:none } .credit{ border-radius:8px; background:#ffffff } .work-thumb{ box-shadow:none; border-radius:8px } .work-form select{ flex:1; min-width:58px }
