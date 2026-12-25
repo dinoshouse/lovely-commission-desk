@@ -140,15 +140,10 @@ function renderStartMenu(){
     { mark:"▶", label:"新手教程", run:()=> startTour() },
     { mark:"!", label:"注意事項", run:()=> openGuide("care") },
     { mark:"✓", label:"圖片保障", run:()=> openGuide("safe") });
-  items.push({ mark:"?", label:"關於…", run:showAbout });
+  items.push({ mark:"©", label:"關於和版權", run:()=> openGuide("about") });
   buildMenuItems(box, items);
 }
 
-function showAbout(){
-  ask("關於", "委託小桌面",
-    "管理繪圖委託的小工具：角色、委託紀錄、記帳、參考圖、構圖板、訊息範本。\n\n" +
-    "資料存在這台電腦的瀏覽器裡，請定期用「匯出備份」留一份。", null);
-}
 /* ── 啟動視窗外殼 ─────────────────────────────────── */
 function bootShell(){
   $("#winMin").onclick   = ()=> setWinState("min");

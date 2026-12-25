@@ -40,7 +40,8 @@ const GUIDE = [
   { id:"safe", t:"圖片保障", list:SAFE_TEXT, d:"畫師的圖，這個工具不會拿去做任何事。",
     n:"這份保障只管這個工具。如果你自己把圖貼給 AI、傳給別人，或放進公開的倉庫，就不在範圍內。別人改過的版本也請自己確認。" },
   { id:"backup", t:"資料和備份", local:true, d:"這個工具沒有帳號，也沒有伺服器，所有東西都只存在你現在用的瀏覽器裡。",
-    s:["按左下角「開始 → 匯出備份」，存成一個檔案。建議每週一次，兩個禮拜沒備份右下角會提醒你。","換電腦或手機時，在新的地方按「匯入備份」。","備份檔裡有你的圖片，不要放到公開的地方。"] }
+    s:["按左下角「開始 → 匯出備份」，存成一個檔案。建議每週一次，兩個禮拜沒備份右下角會提醒你。","換電腦或手機時，在新的地方按「匯入備份」。","備份檔裡有你的圖片，不要放到公開的地方。"] },
+  { id:"about", t:"關於和版權", about:true, d:"為什麼做這個工具、可以怎麼用，還有要感謝的人。" }
 ];
 /* 每個功能的每顆按鈕。加了新按鈕就在這裡補一行：["區塊名", "按鈕|做什麼", …] */
 const GUIDE_PARTS = {
@@ -124,6 +125,7 @@ function guideBody(){
   if(g.s){ m.appendChild(el("h3", null, "怎麼用")); const o = el("ol"); g.s.forEach(x=> o.appendChild(el("li", null, x))); m.appendChild(o); }
   if(g.local) m.insertBefore(localNote(), m.querySelector("h3"));
   if(g.list){ const o = el("ul","guide-safe"); g.list.forEach(x=> o.appendChild(el("li", null, x))); m.appendChild(o); }
+  if(g.about) m.appendChild(aboutBody());
   if(g.n) m.appendChild(el("div","guide-note", g.n));
   if(g.go){ const b = el("button","solid guide-go", g.btn || "打開「" + g.t + "」"); b.onclick = ()=> goTab(g.go); m.appendChild(b); }
   const p = g.img && GUIDE_FILES.find(x=> x.name === g.img);
