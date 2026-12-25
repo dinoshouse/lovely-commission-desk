@@ -1487,7 +1487,7 @@ body.has-wall #scene{ display:none } .look-wall .pv.sc{ display:block; overflow:
 .in-cat{ height:93px; margin-top:8px; margin-right:114px; animation:in-walk var(--t) linear both } .in-cat svg{ width:114px; height:93px; display:block; overflow:visible }
 .in-bar{ height:12px; margin-top:-3px; background:var(--track); border-radius:var(--rad); overflow:hidden } .in-bar i{ display:block; height:100%; background:var(--fill); transform-origin:0 0; animation:in-fill var(--t) linear both }
 .in-basic .in-bar{ height:16px; padding:2px; border:1px solid #1d3a66 } .in-basic .in-bar i{ background:repeating-linear-gradient(90deg,var(--fill) 0 9px,#fff 9px 11px); animation-timing-function:steps(24) } .in-plain .in-bar{ height:3px } .in-tech .in-bar{ height:4px }
-.in-idea{ margin:0; font-size:16px; line-height:1.6; letter-spacing:.02em } .in-credit{ margin-top:10px; font-size:13px; opacity:.88 }
+.in-idea{ margin:0; font-size:17px; line-height:1.6; letter-spacing:.02em; text-wrap:balance } .in-idea small{ display:block; font-size:13px; letter-spacing:.12em; opacity:.88 } .in-credit{ margin-top:10px; font-size:13px; opacity:.88 }
 .in-skip{ position:absolute; bottom:22px; left:0; right:0; text-align:center; font-size:13px; color:var(--tx2) } .in-basic .in-skip{ text-shadow:0 1px 3px rgba(0,40,0,.8) }
 .ic-l{ transform-box:fill-box; transform-origin:50% 0; animation:in-leg .36s ease-in-out infinite alternate } .ic-l.b{ animation-direction:alternate-reverse } .ic-tail{ transform-origin:20px 46px; animation:in-tail .7s ease-in-out infinite alternate } .ic-head{ animation:in-bob .36s ease-in-out infinite alternate } .ic-mail{ animation:in-bob .36s -.18s ease-in-out infinite alternate } .ic-eye{ transform-origin:66px 26px; animation:in-blink 1.900s infinite }
 .in-plain .ic-mail rect, .in-plain .ic-mail path{ stroke:#f4f2ed }
@@ -10012,6 +10012,54 @@ function renderLocal(){
   n.classList.toggle("late", late);
 }
 
+/* ===== 程式/冷知識.js ===== */
+/* ============================================================
+   冷知識
+   開場動畫下面那一句，每次換一則，三十則都看過才會重來。
+   要加、要改就直接改這裡，一行一則。大約 24 個字以內，開場時才讀得完。
+   ============================================================ */
+const TRIVIA = [
+  "生魚片其實是死魚片。",
+  "太陽餅裡面沒有太陽。",
+  "老婆餅裡面沒有老婆，買十個也沒有。",
+  "魚香茄子裡面沒有魚。",
+  "很多鳳梨酥裡面其實是冬瓜。",
+  "熱水放久了，會變成冷水。",
+  "每過一分鐘，就少了六十秒。",
+  "睡著的人，百分之百都還沒醒。",
+  "昨天的你，比今天的你年輕一天。",
+  "每個人出生那天，剛好都是自己的生日。",
+  "東西永遠在你最後找的那個地方，因為你找到就不找了。",
+  "冰箱門關起來以後，你就看不到裡面的燈了。",
+  "你一直都看得到自己的鼻子，現在你注意到了。",
+  "看到這句話，你就開始自己控制呼吸了。",
+  "你的舌頭現在正放在嘴巴裡的某個地方。",
+  "你的左手摸不到你的左手肘。",
+  "你從來沒有直接看過自己的臉。",
+  "你剛剛花了三秒讀這句話，拿不回來了。",
+  "這一則冷知識沒有任何用處。",
+  "章魚有三顆心臟，但沒有一顆是為你跳的。",
+  "袋熊的大便是方的。",
+  "樹懶大約一個禮拜才大便一次。",
+  "水母沒有大腦，也活了五億年。",
+  "北極熊的皮膚是黑色的。",
+  "長頸鹿的脖子只有七塊骨頭，跟你一樣。",
+  "貓吃不出甜味，所以牠不懂你的蛋糕。",
+  "香蕉是漿果，草莓不是。",
+  "花生不是堅果，是豆子。",
+  "畫師還沒回你，就代表畫師還沒回你。",
+  "委託在完成之前，都還沒完成。"
+];
+function nextTrivia(){
+  const K = "commission-desk.trivia"; let left = [];
+  try{ left = JSON.parse(localStorage.getItem(K)) || []; }catch(e){}
+  left = Array.isArray(left) ? left.filter(i=> TRIVIA[i]) : [];
+  if(!left.length) left = TRIVIA.map((_,i)=> i);
+  const i = left.splice(Math.floor(Math.random() * left.length), 1)[0];
+  try{ localStorage.setItem(K, JSON.stringify(left)); }catch(e){}
+  return TRIVIA[i];
+}
+
 /* ===== 程式/開場.js ===== */
 /* ============================================================
    開場動畫
@@ -10038,7 +10086,7 @@ function playIntro(done, first){
   const cat = el("div","in-cat"); cat.innerHTML = INTRO_CAT;
   const bar = el("div","in-bar"); bar.appendChild(el("i"));
   r.appendChild(k); r.appendChild(cat); r.appendChild(bar); c.appendChild(r);
-  c.appendChild(el("p","in-idea","希望跑流程，也可以很生動、很可愛。"));
+  const idea = el("p","in-idea"); idea.appendChild(el("small", null, "冷知識")); idea.appendChild(el("span", null, nextTrivia())); c.appendChild(idea);
   c.appendChild(el("div","in-credit","credit @d1iii.no")); n.appendChild(c); n.appendChild(el("div","in-skip","點一下跳過"));
   let over = false;
   const end = e=>{

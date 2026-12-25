@@ -15,7 +15,7 @@
 .in-cat{ height:93px; margin-top:8px; margin-right:114px; animation:in-walk var(--t) linear both } .in-cat svg{ width:114px; height:93px; display:block; overflow:visible }
 .in-bar{ height:12px; margin-top:-3px; background:var(--track); border-radius:var(--rad); overflow:hidden } .in-bar i{ display:block; height:100%; background:var(--fill); transform-origin:0 0; animation:in-fill var(--t) linear both }
 .in-basic .in-bar{ height:16px; padding:2px; border:1px solid #1d3a66 } .in-basic .in-bar i{ background:repeating-linear-gradient(90deg,var(--fill) 0 9px,#fff 9px 11px); animation-timing-function:steps(24) } .in-plain .in-bar{ height:3px } .in-tech .in-bar{ height:4px }
-.in-idea{ margin:0; font-size:16px; line-height:1.6; letter-spacing:.02em } .in-credit{ margin-top:10px; font-size:13px; opacity:.88 }
+.in-idea{ margin:0; font-size:17px; line-height:1.6; letter-spacing:.02em; text-wrap:balance } .in-idea small{ display:block; font-size:13px; letter-spacing:.12em; opacity:.88 } .in-credit{ margin-top:10px; font-size:13px; opacity:.88 }
 .in-skip{ position:absolute; bottom:22px; left:0; right:0; text-align:center; font-size:13px; color:var(--tx2) } .in-basic .in-skip{ text-shadow:0 1px 3px rgba(0,40,0,.8) }
 .ic-l{ transform-box:fill-box; transform-origin:50% 0; animation:in-leg .36s ease-in-out infinite alternate } .ic-l.b{ animation-direction:alternate-reverse } .ic-tail{ transform-origin:20px 46px; animation:in-tail .7s ease-in-out infinite alternate } .ic-head{ animation:in-bob .36s ease-in-out infinite alternate } .ic-mail{ animation:in-bob .36s -.18s ease-in-out infinite alternate } .ic-eye{ transform-origin:66px 26px; animation:in-blink 1.900s infinite }
 .in-plain .ic-mail rect, .in-plain .ic-mail path{ stroke:#f4f2ed }

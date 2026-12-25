@@ -23,7 +23,7 @@ function playIntro(done, first){
   const cat = el("div","in-cat"); cat.innerHTML = INTRO_CAT;
   const bar = el("div","in-bar"); bar.appendChild(el("i"));
   r.appendChild(k); r.appendChild(cat); r.appendChild(bar); c.appendChild(r);
-  c.appendChild(el("p","in-idea","希望跑流程，也可以很生動、很可愛。"));
+  const idea = el("p","in-idea"); idea.appendChild(el("small", null, "冷知識")); idea.appendChild(el("span", null, nextTrivia())); c.appendChild(idea);
   c.appendChild(el("div","in-credit","credit @d1iii.no")); n.appendChild(c); n.appendChild(el("div","in-skip","點一下跳過"));
   let over = false;
   const end = e=>{
