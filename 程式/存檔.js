@@ -76,6 +76,7 @@ async function loadDB(){
     DB=defaultDB(); toast("存檔讀不出來，已載入預設資料",true); }
 }
 function saveDB(){
+  c2Snap(); undoSnap();     /* 「復原」在這裡記一步 */
   clearTimeout(saveT);
   saveT=setTimeout(writeDB,160);
 }
@@ -167,7 +168,7 @@ async function importDB(file){
   const p=k.data;
   if(!p||typeof p!=="object"||!("characters" in p)) return toast("備份檔裡找不到角色資料",true);
   ask("匯入備份","要覆蓋現在的資料嗎？",
-    "備份檔裡有 "+(p.characters||[]).length+" 個角色、"+((p.commissions||[]).length)+" 筆委託。匯入後這台電腦目前的資料會被取代，無法復原。",
+    "備份檔裡有 "+(p.characters||[]).length+" 個角色、"+((p.commissions||[]).length)+" 筆委託。匯入後這台電腦目前的資料會被取代，沒辦法復原。",
     async ()=>{
       toast("正在放回圖片…");
       let miss; try{ miss=await k.fill(); }catch(e){ return toast("備份檔讀到一半壞了，沒有動到現在的資料",true); }
@@ -175,6 +176,6 @@ async function importDB(file){
       DB=Object.assign(d,p);
       DB.settings=Object.assign(d.settings,p.settings||{});
       DB.msgConfig=Object.assign(d.msgConfig,p.msgConfig||{});
-      saveDB(); renderAll(); toast(miss?"匯入完成，但有 "+miss+" 張圖不在備份裡":"匯入完成",!!miss);
+      undoForget(); saveDB(); renderAll(); toast(miss?"匯入完成，但有 "+miss+" 張圖不在備份裡":"匯入完成",!!miss);
     });
 }

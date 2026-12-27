@@ -45,10 +45,12 @@ const BODIES = {
   pro:    ()=> proBody()
 };
 function renderStage(){
+  undoEnter();
   const s=$("#stage");
   s.innerHTML="";
   const p=el("div","panel"); p.dataset.on="1";
   p.appendChild(vitrine((BODIES[tab] || BODIES.chars)()));
   s.appendChild(p);
   c2AfterRender();                          /* 構圖板要等進了畫面才知道多大 */
+  undoReady();
 }

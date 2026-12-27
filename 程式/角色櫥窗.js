@@ -150,7 +150,7 @@ function addCharacter(){
 function removeCharacter(){
   const c = DB.characters[ci];
   ask("刪除角色", "要刪掉「" + c.name + "」嗎？",
-    "這個角色的所有設定都會消失，無法復原。\n（圖片檔案不會被刪，只是不再顯示。）",
+    "這個角色的所有設定都會消失。\n按錯了可以馬上按「↶ 復原」，關掉網頁後就救不回來。",
     ()=>{
       /* 配偶是雙向的，刪掉一邊就要把另一邊指回來的紀錄也清掉，
          不然資料裡會留下指向不存在角色的 id。 */
@@ -245,6 +245,8 @@ function buildFolio(){
     const del = el("button", null, "刪除角色");
     del.onclick = removeCharacter;
     btns.appendChild(del);
+    const w = LEAF_WIPE[leaf];
+    if(w && w.has(c)) btns.appendChild(wipeBtn("清空" + w.t, ()=> w.do(c)));
   }
   hd.appendChild(btns);
   f.appendChild(hd);
@@ -264,6 +266,16 @@ function buildFolio(){
   f.appendChild(body);
   return f;
 }
+
+/* 編輯時每一頁的「清空」清掉什麼 */
+const LOOKS = ["hair","eyes","face","body","personality"];
+const LEAF_WIPE = {
+  look:{ t:"外型和色票", has:c=> LOOKS.some(k=> c[k]) || (c.palette||[]).length, do:c=>{ LOOKS.forEach(k=>{ c[k] = ""; }); c.palette = []; } },
+  fit:{ t:"服裝", has:c=> (c.outfits||[]).length, do:c=>{ c.outfits = []; } },
+  bi:{ t:"這一頁", has:c=> c.chineseDesc || descOf(c, lang().v), do:c=>{ c.chineseDesc = ""; setDesc(c, lang().v, ""); } },
+  note:{ t:"備註", has:c=> (c.notes||[]).length, do:c=>{ c.notes = []; } },
+  ref:{ t:"上傳的圖", has:c=> (c.refs||[]).length, do:c=>{ if(c.refs.some(r=> r.src === c.portrait)) c.portrait = null; c.refs = []; } }
+};
 
 /* ── 小零件 ─────────────────────────────────────── */
 function blkHead(eyebrow, count, action){
@@ -351,11 +363,6 @@ function gotoChar(id){
 }
 
 /* 只接受 https 連結，別的不做成可點的 */
-function safeLink(u){
-  const v = String(u || "").trim();
-  return /^https:\/\//i.test(v) ? v : "";
-}
-
 function linksBlock(c){
   const box = el("div","links");
 

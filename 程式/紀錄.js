@@ -169,7 +169,7 @@ function recRow(r){
 function recShot(list, i, onDel){
   const d = el("div","rec-pic"), im = el("img"); im.src = list[i].src; im.alt = im.title = list[i].name || "";
   im.onclick = ()=> showArt(list.map(x=>({ name:x.name || "圖片", src:x.src })), i, null); d.appendChild(im);
-  const x = el("button","tiny","✕"); x.title = "拿掉這張"; x.onclick = ()=> ask("拿掉圖片","要拿掉這張嗎？", (list[i].name || "這張圖") + "\n拿掉就找不回來了。", onDel); d.appendChild(x);
+  const x = el("button","tiny","✕"); x.title = "拿掉這張"; x.onclick = ()=> ask("拿掉圖片","要拿掉這張嗎？", (list[i].name || "這張圖") + "\n按錯了可以馬上按「↶ 復原」，關掉網頁後就救不回來。", onDel); d.appendChild(x);
   return d;
 }
 function recKoZh(box, r, ko){
@@ -279,6 +279,8 @@ function recImport(){
   w.appendChild(dz);
   const ft = el("div","rec-foot");
   const no = el("button", null, "取消"); no.onclick = ()=>{ recDraft = null; renderStage(); }; ft.appendChild(no);
+  const cl = el("button", null, "清空"); cl.onclick = ()=>{ const was = { text:D.text, pics:D.pics.slice() }; if(!was.text && !was.pics.length) return; D.text = ""; D.pics = []; renderStage();
+    const back = [...document.querySelectorAll(".rec-foot button")].find(b=> b.textContent === "清空"); if(back){ back.textContent = "↶ 復原"; back.onclick = ()=>{ if(!D.text) D.text = was.text; D.pics = was.pics.concat(D.pics); renderStage(); }; } }; ft.appendChild(cl);
   const yes = el("button","solid","存進紀錄"); yes.disabled = !!recBusy; yes.onclick = recSave; ft.appendChild(yes); w.appendChild(ft);
   queueMicrotask(recSee);
   return w;
@@ -442,7 +444,7 @@ function worksBody(){
       v=>{ w.divider = v; }, {after:renderStage}));
     r2.appendChild(el("div","gap"));
     const x = el("button","tiny","✕");
-    x.onclick = ()=> ask("刪除成品","要刪掉這件成品嗎？", (w.name || "這件") + "\n刪了無法復原。",
+    x.onclick = ()=> ask("刪除成品","要刪掉這件成品嗎？", (w.name || "這件") + "\n按錯了可以馬上按「↶ 復原」，關掉網頁後就救不回來。",
       ()=>{ const k = DB.finished.indexOf(w); if(k>=0) DB.finished.splice(k,1); saveDB(); renderStage(); });
     r2.appendChild(x);
     form.appendChild(r2);

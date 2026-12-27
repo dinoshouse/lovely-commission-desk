@@ -71,7 +71,7 @@ function closeApp(){
 
 function dragWindow(e){
   if(winState !== "win") return;
-  if(e.target.closest(".title-bar-controls")) return;
+  if(e.target.closest(".title-bar-controls,#winUndo")) return;
   e.preventDefault();
   const w = $("#mainwin"), bar = $("#titlebar");
   const sx = e.clientX - winBox.x, sy = e.clientY - winBox.y;
@@ -146,6 +146,7 @@ function renderStartMenu(){
 
 /* ── 啟動視窗外殼 ─────────────────────────────────── */
 function bootShell(){
+  $("#winUndo").children[0].onclick = ()=> undoGo(false); $("#winUndo").children[1].onclick = ()=> undoGo(true);
   $("#winMin").onclick   = ()=> setWinState("min");
   $("#winMax").onclick   = ()=> setWinState(winState === "max" ? "win" : "max");
   $("#winClose").onclick = closeApp;

@@ -54,6 +54,7 @@ function galleryBody(){
   bar.appendChild(sel(galAI,
     [{v:"",t:"全部來源"},{v:"ai",t:"只看 AI 生成"},{v:"human",t:"只看非 AI"}],
     v=>{ galAI = v; galPage = 0; }, {after:renderStage}));
+  if(galQuery || galChar || galAI){ const cl = el("button","mini","清除搜尋"); cl.onclick = ()=>{ galQuery = galChar = galAI = ""; galPage = 0; renderStage(); }; bar.appendChild(cl); }
   bar.appendChild(el("div","gap"));
   const up = el("button", null, "＋ 上傳圖片"); up.className = "mini solid";
   up.onclick = ()=> document.getElementById("galFile").click();
@@ -91,7 +92,7 @@ function galleryBody(){
     row2.appendChild(el("div","gap"));
     const x = el("button","tiny","✕");
     x.title = "刪除";
-    x.onclick = ()=> ask("刪除圖片","要刪掉這張嗎？", (g.name || "這張圖") + "\n刪了無法復原。",
+    x.onclick = ()=> ask("刪除圖片","要刪掉這張嗎？", (g.name || "這張圖") + "\n按錯了可以馬上按「↶ 復原」，關掉網頁後就救不回來。",
       ()=>{ const k = DB.gallery.indexOf(g); if(k>=0) DB.gallery.splice(k,1); saveDB(); renderStage(); });
     row2.appendChild(x);
     card.appendChild(row2);

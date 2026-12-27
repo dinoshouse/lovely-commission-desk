@@ -371,6 +371,41 @@ function c2Fold(P, key, title, def){
   return d;
 }
 
+/* 復原／重做。每塊板子各記各的，最多 60 步，只在這次打開網站時有效（不存檔）。
+   名字、綁哪筆委託、哪一欄收起來不算一步。 */
+const C2_STEPS = 60, c2Hist = new Map();
+let _c2busy = false;
+function c2State(b){ picSettle(b); return JSON.stringify(Object.assign({}, b, { id:undefined, name:undefined, jobId:undefined })); }
+function c2HistOf(b){ return b && c2Hist.get(b.id); }
+/* 打開板子時叫一次。在別的地方被改過，舊的步驟就對不上，重新開始記 */
+function c2Watch(b){
+  const now = c2State(b), h = c2HistOf(b);
+  if(!h || h.now !== now) c2Hist.set(b.id, { now, back:[], next:[], at:0 });
+}
+/* 每次存檔時叫。連著很快的變動（拉滑桿）算同一步 */
+function c2Snap(){
+  if(_c2busy || !_c2wrap || !_c2wrap.isConnected) return;
+  const b = c2Board(), h = c2HistOf(b); if(!h) return;
+  const now = c2State(b); if(now === h.now) return;
+  if(Date.now() - h.at > 250 || !h.back.length){ h.back.push(h.now); if(h.back.length > C2_STEPS) h.back.shift(); }
+  h.at = Date.now(); h.now = now; h.next = []; c2UndoBtns();
+}
+function c2Undo(redo){
+  const b = c2Board(), h = c2HistOf(b); if(!h) return;
+  c2Snap();
+  const from = redo ? h.next : h.back, to = redo ? h.back : h.next;
+  if(!from.length) return;
+  to.push(h.now); h.now = from.pop(); h.at = 0;
+  const keep = { id:b.id, name:b.name, jobId:b.jobId };
+  Object.keys(b).forEach(k=>{ delete b[k]; }); Object.assign(b, JSON.parse(h.now), { id:keep.id, name:keep.name });
+  if(keep.jobId !== undefined) b.jobId = keep.jobId;
+  if(!(b.figures || []).some(f=> f.id === _c2sel)) _c2sel = "";
+  _c2tool = ""; _c2busy = true; saveDB(); _c2busy = false; c2Paint(); c2PaintPanel();
+}
+function c2UndoBtns(){
+  const h = c2HistOf(c2Board()); if(!_c2wrap || !h) return;
+  _c2wrap.querySelectorAll(".c2-undo").forEach(n=>{ n.disabled = !(n.dataset.redo ? h.next : h.back).length; });
+}
 /* 上面那一條 */
 function c2BuildTop(T, b){
   const st = DB.settings;
@@ -381,6 +416,9 @@ function c2BuildTop(T, b){
     T.appendChild(x);
   };
   side("c2HideL", "◧ 常用", "左邊的常用工具");
+  [["↶ 復原","回到上一個動作（Ctrl＋Z）",""],["↷ 重做","把剛剛復原的拿回來（Ctrl＋Y）","1"]].forEach(([t,h,redo])=>{
+    const x = el("button","mini c2-undo", t); x.title = h; if(redo) x.dataset.redo = "1"; x.onclick = ()=> c2Undo(!!redo); T.appendChild(x);
+  });
   [["move","✥ 移動","拖小人＝移動整個人"],["pose","↻ 轉手腳","拖小人＝轉手腳"]].forEach(([k,t,h])=>{
     const bt = el("button","mini" + (_c2drag === k && !_c2tool ? " solid" : ""), t); bt.title = h;
     bt.onclick = ()=>{ _c2drag = k; _c2tool = ""; if(k === "pose") DOLL_UI.fineOpen = true; c2Paint(); c2PaintPanel(); };
@@ -392,8 +430,11 @@ function c2BuildTop(T, b){
     T.appendChild(bt);
   });
   T.appendChild(el("div","gap"));
+  const cl = el("button","mini wipe","清空"); cl.title = "拿掉畫布上的小人、文字、箭頭和底圖"; cl.disabled = !((b.figures||[]).length || (b.notes||[]).length || b.bg);
+  cl.onclick = ()=>{ b.figures = []; b.notes = []; b.bg = null; _c2sel = ""; saveDB(); c2Paint(); c2PaintPanel(); toast("已清空，按錯可以按「↶ 復原」"); }; T.appendChild(cl);
   const ex = el("button","mini c2-ex","↓ 匯出 PNG"); ex.onclick = ()=> c2Export(b); T.appendChild(ex);
   side("c2HideR", "細項 ◨", "右邊的細項");
+  c2UndoBtns();
 }
 function c2Sides(){
   if(!_c2wrap) return;
@@ -424,7 +465,7 @@ function c2BuildPanel(P, b){
     const nb = el("button","tiny-add","＋ 新的");
     nb.onclick = ()=>{ newBoardSilent(); renderStage(); };
     r0.appendChild(nb); bd.appendChild(r0);
-    const db = el("button","mini","刪掉這塊板子"); db.onclick = ()=> ask("刪除板子","要刪掉「" + (b.name||"未命名") + "」嗎？","刪了無法復原。", ()=>{
+    const db = el("button","mini","刪掉這塊板子"); db.onclick = ()=> ask("刪除板子","要刪掉「" + (b.name||"未命名") + "」嗎？","這塊板子刪了就救不回來。", ()=>{
       boardsAll().splice(boardsAll().indexOf(b),1); DB.boardId = ""; _c2sel = ""; saveDB(); renderStage(); });
     bd.appendChild(inp(b.name, v=>{ b.name = v; }, { placeholder:"板子名稱" }));
     bd.appendChild(db);
@@ -605,6 +646,7 @@ async function c2Export(b){
 /* ── 掛到分頁上 ─────────────────────────────────── */
 function c2Body(){
   if(!boardsAll().length) newBoardSilent();
+  c2Watch(c2Board());
   const wrap = el("div","board-body c2");
   _c2wrap = wrap;
 

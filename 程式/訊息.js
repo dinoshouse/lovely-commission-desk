@@ -193,7 +193,7 @@ function editBlock(b){
   draw();
   const again = t=>{ const m = document.querySelector(".msg-form"), y = m ? m.scrollTop : 0; saveDB(); renderStage(); const n = document.querySelector(".msg-form"); if(n) n.scrollTop = y; if(t) toast(t); };
   const btns = [["取消", false, null]];
-  if(b && b.own) btns.push(["刪除", false, ()=> ask("刪除段落", "要刪掉「" + b.name + "」嗎？", "五種語言都會一起刪掉，無法復原。", ()=>{ DB.msgBlocks.splice(DB.msgBlocks.indexOf(b.own), 1); again("已刪除"); })]);
+  if(b && b.own) btns.push(["刪除", false, ()=> ask("刪除段落", "要刪掉「" + b.name + "」嗎？", "五種語言都會一起刪掉。按錯了可以馬上按「↶ 復原」，關掉網頁後就救不回來。", ()=>{ DB.msgBlocks.splice(DB.msgBlocks.indexOf(b.own), 1); again("已刪除"); })]);
   if(b && b.base && (DB.msgEdit||{})[b.base]) btns.push(["還原原本的", false, ()=>{ delete DB.msgEdit[b.base]; again("已還原"); }]);
   btns.push(["存起來", true, ()=>{
     LANGS.forEach(x=>{ w[x.v] = (w[x.v]||"").trim(); });
@@ -242,6 +242,7 @@ function messageBody(){
   }
 
   left.appendChild(el("div","eyebrow","填空"));
+  if(Object.values(f).some(Boolean)) left.appendChild(wipeBtn("清空填空", ()=>{ Object.keys(f).forEach(k=> delete f[k]); }));
   t.fields.forEach(fl=>{
     if(fl.pose && !cfg.allowPoseExpression) return;
     const row = el("div","mfield");
@@ -264,29 +265,48 @@ function messageBody(){
 
   /* 右邊兩欄輸出 */
   const out = buildMessage();
-  outPanels(wrap, out);
+  outPanels(wrap, out, DB.msgOut = DB.msgOut || {}, tplId + "|" + lang().v);
   return wrap;
 }
 
-function outPanels(host, out){
-  const l = lang();
-  host.appendChild(outPanel(l.own, l.v === "tw" ? "給畫師的" : l.t + "，給畫師的", out.to, "kr"));
-  if(l.v !== "tw") host.appendChild(outPanel("中文", "意思對照", out.zh, ""));
+/* 兩格都能直接打字改。改過的存在 store[key].to／.zh = { b:改的時候自動產生的字, t:改成什麼 }，
+   之後左邊再變動也不會蓋掉使用者打的字，只會提醒；按「↺ 自動產生的」才回去。
+   store：訊息範本用 DB.msgOut，我要委託用 DB.flow.out（重新開始就一起清掉） */
+let _out = null;
+const outEdited = (store, key, side)=> ((store || {})[key] || {})[side];
+const outWords = (store, key, out)=>{ const w = s=>{ const e = outEdited(store, key, s); return e ? e.t : out[s]; }; return { to:w("to"), zh:w("zh") }; };
+function outPanels(host, out, store, key){
+  const l = lang(); _out = { out, store, key };
+  host.appendChild(outPanel(l.own, l.v === "tw" ? "給畫師的" : l.t + "，給畫師的", "to"));
+  if(l.v !== "tw") host.appendChild(outPanel("中文", "意思對照", "zh"));
 }
-function outPanel(title, sub, text, cls){
-  const h = el("div","hangul msg-out");
-  const bar = el("div","bar");
+function outPanel(title, sub, side){
+  const h = el("div","hangul msg-out"), bar = el("div","bar"), O = _out;
   bar.appendChild(el("span","ko", title));
   bar.appendChild(el("span","zh", sub));
   bar.appendChild(el("div","gap"));
-  const n = el("span","chars num", text.length + " 字");
-  bar.appendChild(n);
-  const b = el("button", null, "複製"); b.className = "mini";
-  b.onclick = ()=> copyText(text, "已複製" + sub);
-  bar.appendChild(b);
-  h.appendChild(bar);
-  const t = el("div","text scroller out" + (cls === "kr" ? " kr" : ""), text);
-  h.appendChild(t);
+  const n = el("span","chars num"), back = el("button","mini out-back","↺ 自動產生的"), b = el("button","mini","複製");
+  bar.appendChild(n); bar.appendChild(back); bar.appendChild(b); h.appendChild(bar);
+  const note = el("div","out-note"), t = el("textarea","text scroller out" + (side === "to" ? " kr" : "")); t.spellcheck = false;
+  t.setAttribute("aria-label", title + "，" + sub + "，可以直接打字改");
+  h.appendChild(note); h.appendChild(t);
+  const see = ()=>{
+    const e = outEdited(O.store, O.key, side);
+    n.textContent = t.value.length + " 字"; back.hidden = note.hidden = !e;
+    note.textContent = !e ? "" : e.b !== O.out[side] ? "左邊又改過，但這格保留你打的字。要用新的就按「↺ 自動產生的」。" : side === "to" && lang().v !== "tw" ? "你改過這格。中文那格不會跟著變。" : "你改過這格。";
+    /* 手機是整頁往下滑，格子要跟著字長高 */
+    if(t.isConnected && getComputedStyle(h).display === "block"){ t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; } else t.style.height = "";
+  };
+  h._paint = ()=>{ t.value = outWords(O.store, O.key, O.out)[side]; see(); };
+  t.oninput = ()=>{
+    const all = O.store[O.key] = O.store[O.key] || {}, was = all[side];
+    if(t.value === O.out[side]) delete all[side]; else all[side] = { b:was ? was.b : O.out[side], t:t.value };
+    if(!Object.keys(all).length) delete O.store[O.key];
+    saveDB(); see();
+  };
+  back.onclick = ()=> ask("回到自動產生的","要換回自動產生的文字嗎？","你在這格打的字會不見。", ()=>{ const all = O.store[O.key]; if(all){ delete all[side]; if(!Object.keys(all).length) delete O.store[O.key]; } saveDB(); h._paint(); });
+  b.onclick = ()=> copyText(t.value, "已複製" + sub);
+  h._paint(); requestAnimationFrame(see);
   return h;
 }
 
@@ -295,11 +315,6 @@ function repaintMsg(){
   paintOut(buildMessage());
 }
 function paintOut(out){
-  const panels = document.querySelectorAll(".msg-out");
-  const texts = [out.to, out.zh];
-  panels.forEach((p,i)=>{
-    p.querySelector(".text").textContent = texts[i];
-    p.querySelector(".chars").textContent = texts[i].length + " 字";
-    p.querySelector("button").onclick = ()=> copyText(texts[i], "已複製");
-  });
+  if(_out) _out.out = out;
+  document.querySelectorAll(".msg-out").forEach(p=> p._paint());
 }

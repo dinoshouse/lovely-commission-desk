@@ -42,9 +42,9 @@ const TOUR = [
   { ch:"我要委託", t:"2 選角色", x:"你放的角色都在這裡，點一下就選好。雙人互動要選兩個。", pre:()=> tFlow(1), at:()=> tq(".flow-grid"), free:true },
   { ch:"我要委託", t:"3 選衣服", x:"角色有存服裝，這裡就會出現。也可以自己寫，或交給畫師設計。", pre:()=> tFlow(2), at:()=> tq(".flow-main .flow-grid").slice(0,1), free:true },
   { ch:"我要委託", t:"4 選感覺", x:"點標題打開每一類，再點想要的氣氛。沒有想要的，就到「自己加的」新增。往下還有背景、預算、日期，都可以不填。", pre:()=> tFlow(3), at:()=> tq(".flow-folds").slice(0,1), free:true },
-  { ch:"我要委託", t:"5 擺姿勢", x:"小人已經放好了，直接拖就能換位置。旁邊有現成姿勢可以點。\n不想排，按右下角「交給畫師，不排」就好。", pre:()=> tFlow(4), at:()=> tq(".c2-stage"), free:true },
+  { ch:"我要委託", t:"5 擺姿勢", x:"小人已經放好了，直接拖就能換位置，弄錯就按「↶ 復原」。\n不想排，按右下角「交給畫師，不排」就好。", pre:()=> tFlow(4), at:()=> tq(".c2-stage"), free:true },
   { ch:"我要委託", t:"6 訊息做好了", x:"先選畫師用的語言，訊息會跟著換。", pre:()=> tFlow(5), at:()=> tq(".flow-msg .tpl-list").slice(0,1), free:true },
-  { ch:"我要委託", t:"複製，貼給畫師", x:"這一格是給畫師的，按「複製」就能貼過去。另一格是中文意思。\n圖片要另外存、另外傳。", pre:()=> tFlow(5), at:()=> tq(".flow-msg .mini").filter(n=> n.textContent === "複製").slice(0,1) },
+  { ch:"我要委託", t:"複製，貼給畫師", x:"這一格是給畫師的，按「複製」就能貼過去。另一格是中文意思。\n想改字，直接在格子裡打就好。\n圖片要另外存、另外傳。", pre:()=> tFlow(5), at:()=> tq(".flow-msg .mini").filter(n=> n.textContent === "複製").slice(0,1) },
   { ch:"我要委託", t:"把需求做成一張圖", x:"按「預覽委託需求」，選好要放的角色參考圖，就會和設定、構圖排在同一張。看過沒問題再存、再傳。", pre:()=> tFlow(5), at:()=> tq(".flow-pv") },
   { ch:"我要委託", t:"存成一筆紀錄", x:"真的要委託時按這裡，就會存到「委託紀錄」，記帳本也會一起有。現在是練習，先不用按。", pre:()=> tFlow(5), at:()=> tqt(".flow-foot button","委託紀錄") },
 
@@ -104,7 +104,7 @@ function startTour(){
   const key = e=>{ if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); end(); } };
   const end = done=>{
     cancelAnimationFrame(raf); document.removeEventListener("click", hit, true); document.removeEventListener("keydown", key, true); n.remove(); tourOff = null;
-    const k = JSON.parse(keep); DB.flow = k.f; if(k.b) DB.boards = k.b; else delete DB.boards; DB.boardId = k.id; DB.settings.lang = k.lang; _c2sel = "";
+    const k = JSON.parse(keep); DB.flow = k.f; if(k.b) DB.boards = k.b; else delete DB.boards; DB.boardId = k.id; DB.settings.lang = k.lang; _c2sel = ""; undoForget();
     editing = false; DB.settings.toured = true; saveDB(); tHome();
     if(done !== true) toast("之後可以從「開始 → 新手教程」再看");
   };

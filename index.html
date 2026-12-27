@@ -28,18 +28,18 @@ if(window.top === window && !window.claude){
      2. 之後才是我們自己的樣式，順序不要調換 -->
 <link rel="stylesheet" href="樣式/98-主題.css?v=bc6e7f0a" class="base" data-style-sheet="basic">
 <link rel="stylesheet" href="樣式/桌面.css?v=bd23f39e" class="base" data-style-sheet="basic">
-<link rel="stylesheet" href="樣式/版面與零件.css?v=642667b5" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/版面與零件.css?v=aa3be681" class="base" data-style-sheet="basic">
 <link rel="stylesheet" href="樣式/分頁.css?v=02fbc902" class="base" data-style-sheet="basic">
 <link rel="stylesheet" href="樣式/按鍵.css?v=c44718a9" class="base" data-style-sheet="basic">
 <link rel="stylesheet" href="樣式/清爽.css?v=1bd1cecc" class="base" data-style-sheet="basic">
 <link rel="stylesheet" href="樣式/手機版.css?v=08fd42d1" class="base" data-style-sheet="basic">
-<link rel="stylesheet" href="樣式/構圖和委託.css?v=48a3b2fd" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/構圖和委託.css?v=16f68747" class="base" data-style-sheet="basic">
 <link rel="stylesheet" href="樣式/經典.css?v=74c6ba9f" class="base" data-style-sheet="basic">
-<link rel="stylesheet" href="樣式/新功能.css?v=8b686474" class="base" data-style-sheet="basic">
+<link rel="stylesheet" href="樣式/新功能.css?v=b6ce31d8" class="base" data-style-sheet="basic">
 <!-- 3. 另外三款風格，由 風格/產生風格.py 產生，一次只開一款 -->
-<link rel="stylesheet" href="樣式/風格-少女.css?v=52d9d3ef" data-style-sheet="girl" media="not all">
-<link rel="stylesheet" href="樣式/風格-科技.css?v=0eceabd7" data-style-sheet="tech" media="not all">
-<link rel="stylesheet" href="樣式/風格-簡約.css?v=042944f9" data-style-sheet="plain" media="not all">
+<link rel="stylesheet" href="樣式/風格-少女.css?v=18f6e339" data-style-sheet="girl" media="not all">
+<link rel="stylesheet" href="樣式/風格-科技.css?v=60dc1e62" data-style-sheet="tech" media="not all">
+<link rel="stylesheet" href="樣式/風格-簡約.css?v=0777654f" data-style-sheet="plain" media="not all">
 <link rel="stylesheet" href="樣式/開場.css?v=35d56ca3" data-always>
 <link rel="stylesheet" href="樣式/教程.css?v=8c5b68b0" data-always>
 </head>
@@ -79,6 +79,7 @@ if(window.top === window && !window.claude){
 
     <div class="title-bar" id="titlebar">
       <div class="title-bar-text" id="winTitle"></div>
+      <div id="winUndo" hidden><button title="回到上一個動作（Ctrl＋Z）">↶ 復原</button><button title="把剛剛復原的拿回來（Ctrl＋Y）">↷ 重做</button></div>
       <div class="title-bar-controls">
         <button aria-label="Minimize" id="winMin" title="最小化"></button>
         <button aria-label="Maximize" id="winMax" title="最大化／還原"></button>
@@ -151,7 +152,7 @@ if(window.top === window && !window.claude){
 <script src="程式/像素圖.js?v=140df94a"></script>
 <script src="程式/小工具.js?v=ee46f3bb"></script>
 <script src="程式/圖片倉庫.js?v=b16cbfaf"></script>
-<script src="程式/存檔.js?v=ba1c4dd1"></script>
+<script src="程式/存檔.js?v=4962fa0b"></script>
 <script src="程式/角色資料.js?v=b34a1859"></script>
 <script src="圖片/清單.js?v=2f5b0fbe"></script>
 <script src="程式/拉寬.js?v=3d7592ec"></script>
@@ -161,21 +162,22 @@ if(window.top === window && !window.claude){
 <script src="程式/語言.js?v=c38e80ab"></script>
 <script src="程式/選色.js?v=8b6f0b13"></script>
 <script src="程式/人偶.js?v=d968485f"></script>
-<script src="程式/構圖板.js?v=b059c08a"></script>
-<script src="程式/分頁.js?v=abdb7e73"></script>
-<script src="程式/角色櫥窗.js?v=60422d4e"></script>
-<script src="程式/記帳.js?v=626290b8"></script>
-<script src="程式/訊息.js?v=244bd405"></script>
-<script src="程式/圖庫.js?v=3494496b"></script>
-<script src="程式/我要委託.js?v=febfc510"></script>
+<script src="程式/構圖板.js?v=99b3beb1"></script>
+<script src="程式/復原.js?v=2b8affaa"></script>
+<script src="程式/分頁.js?v=d315c03f"></script>
+<script src="程式/角色櫥窗.js?v=30efaa69"></script>
+<script src="程式/記帳.js?v=8e43021b"></script>
+<script src="程式/訊息.js?v=543530c8"></script>
+<script src="程式/圖庫.js?v=f690bd47"></script>
+<script src="程式/我要委託.js?v=03cd370b"></script>
 <script src="程式/委託圖.js?v=bc5a96b1"></script>
 <script src="程式/換外觀.js?v=3cacd322"></script>
 <script src="程式/關於.js?v=f88eef88"></script>
-<script src="程式/說明書.js?v=fbdfe132"></script>
-<script src="程式/教程.js?v=60e94a4c"></script>
+<script src="程式/說明書.js?v=ac643335"></script>
+<script src="程式/教程.js?v=305d99a4"></script>
 <script src="程式/完整版.js?v=a188fe83"></script>
-<script src="程式/紀錄.js?v=9204cc22"></script>
-<script src="程式/視窗.js?v=20c7904b"></script>
+<script src="程式/紀錄.js?v=18136cfc"></script>
+<script src="程式/視窗.js?v=aa700600"></script>
 <script src="程式/桌面.js?v=3622d68a"></script>
 <script src="程式/啟動.js?v=d9d947c4"></script>
 </body>

@@ -163,7 +163,7 @@ function editOwn(k, o){
     i.placeholder = l.v === "tw" ? (k === "mood" ? "例如：安靜的" : "例如：海邊") : l === lang() ? "這次的畫師看這個" : "用不到可以空著"; r.appendChild(i); box.appendChild(r); });
   box.appendChild(el("div","hint","不會自動翻譯。那個語言沒寫，就會先放中文並提醒你。"));
   const btns = [["取消", false, null]];
-  if(o) btns.push(["刪除", false, ()=> ask("刪除" + what, "要刪掉「" + ownWord(o).tw + "」嗎？", "五種語言都會一起刪掉，無法復原。", ()=>{
+  if(o) btns.push(["刪除", false, ()=> ask("刪除" + what, "要刪掉「" + ownWord(o).tw + "」嗎？", "五種語言都會一起刪掉。按錯了可以馬上按「↶ 復原」，關掉網頁後就救不回來。", ()=>{
     const a = ownList(k); a.splice(a.indexOf(o), 1); const f = FL(); f.mood = f.mood.filter(x=> x !== o.id); if(f.bg === o.id) f.bg = ""; saveDB(); flowRedraw(); toast("已刪除"); })]);
   btns.push(["存起來", true, ()=>{
     const w = {}; LANGS.forEach(l=>{ const v = n[l.v].value.trim(); if(v) w[l.v] = v; });
@@ -339,6 +339,10 @@ function flowBody(){
 
   const main = el("div","flow-main s" + f.step + (f.step < 4 ? " scroller" : ""));
   [flowS0, flowS1, flowS2, flowS3, flowS4, flowS5][f.step](main, f);
+  const has = [0, f.chars.length, Object.values(f.wear).some(Boolean), f.mood.length || f.bg || f.budget || f.due || f.more][f.step];
+  if(has) main.appendChild(wipeBtn("清空這一步", ()=>{
+    if(f.step === 1) f.chars = []; if(f.step === 2) f.wear = {};
+    if(f.step === 3){ f.mood = []; f.bg = f.budget = f.due = f.more = ""; } }));
   wrap.appendChild(main);
 
   const ft = el("div","flow-foot");
@@ -358,7 +362,7 @@ function flowBody(){
   return wrap;
 }
 function flowReset(){
-  ask("重新開始","要從第一步重來嗎？","會清掉這次選的東西。排好的構圖會留在構圖板，存好的紀錄也不會動。", ()=>{ DB.flow = null; saveDB(); renderStage(); });
+  ask("重新開始","要從第一步重來嗎？","會清掉這次選的東西。排好的構圖會留在構圖板，存好的紀錄也不會動。按錯了可以馬上按「↶ 復原」，關掉網頁後就救不回來。", ()=>{ DB.flow = null; saveDB(); renderStage(); });
 }
 
 function flowS0(m, f){
@@ -447,13 +451,13 @@ function flowS5(m, f){
   }
   g.appendChild(left);
   g.appendChild(splitter("msg", { def:Math.min(270, Math.round(innerWidth*.32)), min:200, max:520 }));
-  outPanels(g, flowMsg());
+  outPanels(g, flowMsg(), f.out = f.out || {}, f.kind + "|" + lang().v);
   m.appendChild(g);
 }
 
 /* 存成一筆委託，記帳會一起有，構圖板也綁上去 */
 function flowToLedger(){
-  const f = FL(), t = flowType(), l = lang(), out = flowMsg();
+  const f = FL(), t = flowType(), l = lang(), out = outWords(f.out, f.kind + "|" + l.v, flowMsg());
   addCommission();
   const j = DB.commissions[0], b = flowBoardNow();
   j.content = t.w.tw + "：" + flowChars().map(c=> c.name).join("、");

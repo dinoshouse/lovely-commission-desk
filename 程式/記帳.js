@@ -59,7 +59,7 @@ function addCommission(){
 /* 記帳和委託紀錄是同一筆資料，兩邊都用這個刪。成品圖會留著，只是不再連到它 */
 function delCommission(r){
   ask("刪除委託","要刪掉這一筆嗎？",
-    (r.artist || "（沒填畫師）") + "　" + (r.content || "") + "\n委託紀錄和記帳會一起刪掉，成品圖會留著。刪了無法復原。",
+    (r.artist || "（沒填畫師）") + "　" + (r.content || "") + "\n委託紀錄和記帳會一起刪掉，成品圖會留著。按錯了可以馬上按「↶ 復原」，關掉網頁後就救不回來。",
     ()=>{
       const k = DB.commissions.indexOf(r); if(k >= 0) DB.commissions.splice(k,1);
       (DB.finished || []).forEach(w=>{ if(w.commissionId === r.id) w.commissionId = ""; });

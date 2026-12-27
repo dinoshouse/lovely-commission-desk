@@ -285,10 +285,6 @@ button.mini{ min-width:0; padding:1px 8px; font-size:11px }
 button.garment-add{ padding:8px; font-size:12px }
 
 .swatch .chip{ position:relative }
-.chip-pick{
-  position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer;
-  border:none; padding:0; background:none;
-}
 .hangul .bar .chk label{ color:#ffffff; font-size:11px }
 
 .m-top{ display:flex; align-items:center; gap:5px; margin-bottom:4px }
