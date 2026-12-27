@@ -28,6 +28,126 @@ const FLOW_BG = [
   { v:"simple", w:W("간단한 배경","簡単な背景","simple background","简单背景","簡單背景") },
   { v:"scene",  w:W("전체 배경","しっかりした背景","detailed background","完整场景","完整場景") }
 ];
+/* 氣氛分類。內建的用中文當編號，已經有的不要改中文，不然存過的會對不到 */
+const MOOD_GROUPS = [
+  ["常用", FLOW_MOOD.slice()],
+  ["溫暖可愛", [
+    W("따뜻한","暖かい","warm","温暖","溫暖"),
+    W("포근한","ほっこりした","cozy","温馨","溫馨"),
+    W("행복한","幸せそうな","happy","幸福","幸福"),
+    W("설레는","ときめく","heart-fluttering","心动","心動"),
+    W("수줍은","恥ずかしそうな","shy","害羞","害羞"),
+    W("순수한","純真な","innocent","纯真","純真"),
+    W("청순한","清楚な","pure and delicate","清纯","清純"),
+    W("상큼한","爽やかな","fresh","清爽","清爽"),
+    W("애교 있는","甘えた","playfully affectionate","撒娇","撒嬌"),
+    W("몽글몽글한","ふわふわした","soft and fluffy","软绵绵","軟綿綿")]],
+  ["安靜情緒", [
+    W("고요한","静かな","quiet","安静","安靜"),
+    W("차분한","落ち着いた","calm","沉稳","沉穩"),
+    W("평화로운","穏やかな","peaceful","平静","平靜"),
+    W("쓸쓸한","寂しげな","lonely","寂寞","寂寞"),
+    W("슬픈","悲しい","sad","悲伤","悲傷"),
+    W("아련한","切ない","wistful","惆怅","惆悵"),
+    W("그리운","懐かしい","nostalgic","怀念","懷念"),
+    W("멍한","ぼんやりした","dazed","发呆","發呆"),
+    W("졸린","眠そうな","sleepy","困倦","想睡")]],
+  ["帥氣強烈", [
+    W("시크한","シックな","chic","时髦冷酷","時髦冷酷"),
+    W("우아한","優雅な","elegant","优雅","優雅"),
+    W("고급스러운","高級感のある","luxurious","高级感","高級感"),
+    W("당당한","堂々とした","confident","自信","自信"),
+    W("카리스마 있는","カリスマ性のある","charismatic","有气场","有氣場"),
+    W("섹시한","セクシーな","alluring","性感","性感"),
+    W("긴장감 있는","緊張感のある","tense","紧张感","緊張感"),
+    W("어두운","ダークな","dark","黑暗","黑暗"),
+    W("광기 어린","狂気じみた","unhinged","疯狂","瘋狂"),
+    W("비장한","悲壮な","solemn and heroic","悲壮","悲壯")]],
+  ["夢幻風格", [
+    W("몽환적인","幻想的な","dreamy","梦幻","夢幻"),
+    W("동화 같은","童話のような","fairytale-like","童话感","童話感"),
+    W("성스러운","神聖な","sacred","神圣","神聖"),
+    W("레트로","レトロ","retro","复古","復古"),
+    W("빈티지","ヴィンテージ","vintage","古典怀旧","古典懷舊"),
+    W("고딕","ゴシック","gothic","哥特","哥德"),
+    W("동양풍","東洋風","traditional East Asian","古风","古風"),
+    W("사이버펑크","サイバーパンク","cyberpunk","赛博朋克","賽博龐克"),
+    W("청량한","清涼感のある","cool and refreshing","清凉感","清涼感")]],
+  ["有趣日常", [
+    W("신나는","わくわくする","excited","兴奋","興奮"),
+    W("장난스러운","いたずらっぽい","mischievous","调皮","調皮"),
+    W("웃긴","面白い","funny","搞笑","搞笑"),
+    W("엉뚱한","天然な","quirky","呆萌","天然呆"),
+    W("발랄한","元気いっぱいの","cheerful","开朗","開朗"),
+    W("편안한","リラックスした","relaxed","放松","放鬆"),
+    W("일상적인","日常的な","everyday","日常感","日常感")]]
+];
+MOOD_GROUPS.slice(1).forEach(g=> FLOW_MOOD.push(...g[1]));
+const BG_GROUPS = [
+  ["常用", FLOW_BG.slice()],
+  ["簡單", [
+    { v:"grad", w:W("그라데이션","グラデーション","gradient","渐变","漸層") },
+    { v:"pattern", w:W("패턴","パターン柄","pattern","图案花纹","圖案花紋") },
+    { v:"dots", w:W("물방울무늬","水玉模様","polka dots","波点","點點") },
+    { v:"check", w:W("체크무늬","チェック柄","checkered","格子","格子") },
+    { v:"shapes", w:W("도형 장식","図形の装飾","geometric shapes","几何图形","幾何圖形") },
+    { v:"frame", w:W("장식 프레임","飾り枠","decorative frame","装饰边框","裝飾框") },
+    { v:"sparkle", w:W("반짝이는 효과","キラキラの効果","sparkles","闪亮效果","閃亮效果") },
+    { v:"petal", w:W("흩날리는 꽃잎","舞い散る花びら","falling petals","飘落的花瓣","飄落的花瓣") }]],
+  ["室內", [
+    { v:"room", w:W("방","部屋","bedroom","房间","房間") },
+    { v:"bed", w:W("침대 위","ベッドの上","on a bed","床上","床上") },
+    { v:"living", w:W("거실","リビング","living room","客厅","客廳") },
+    { v:"kitchen", w:W("주방","キッチン","kitchen","厨房","廚房") },
+    { v:"window", w:W("창가","窓辺","by the window","窗边","窗邊") },
+    { v:"cafe", w:W("카페","カフェ","café","咖啡厅","咖啡廳") },
+    { v:"class", w:W("교실","教室","classroom","教室","教室") },
+    { v:"library", w:W("도서관","図書館","library","图书馆","圖書館") },
+    { v:"shop", w:W("가게","お店","shop","店里","店裡") },
+    { v:"studio", w:W("작업실","アトリエ","art studio","画室","畫室") },
+    { v:"stage", w:W("무대","ステージ","stage","舞台","舞台") },
+    { v:"palace", w:W("궁전","宮殿","palace","宫殿","宮殿") },
+    { v:"church", w:W("교회","教会","church","教堂","教堂") }]],
+  ["戶外自然", [
+    { v:"sea", w:W("바닷가","海辺","seaside","海边","海邊") },
+    { v:"under", w:W("바닷속","海の中","underwater","海底","海底") },
+    { v:"flower", w:W("꽃밭","花畑","flower field","花田","花田") },
+    { v:"grass", w:W("풀밭","草原","grassy field","草地","草地") },
+    { v:"forest", w:W("숲","森","forest","森林","森林") },
+    { v:"garden", w:W("정원","庭園","garden","花园","花園") },
+    { v:"lake", w:W("호숫가","湖畔","lakeside","湖边","湖邊") },
+    { v:"mount", w:W("산","山","mountains","山上","山上") },
+    { v:"park", w:W("공원","公園","park","公园","公園") }]],
+  ["街道城市", [
+    { v:"street", w:W("거리","街中","street","街道","街道") },
+    { v:"alley", w:W("골목길","路地裏","alley","小巷","小巷") },
+    { v:"city", w:W("도시 야경","都会の夜景","city night view","城市夜景","城市夜景") },
+    { v:"roof", w:W("옥상","屋上","rooftop","屋顶","屋頂") },
+    { v:"station", w:W("기차역","駅","train station","车站","車站") },
+    { v:"train", w:W("전철 안","電車の中","inside a train","电车里","電車裡") },
+    { v:"fair", w:W("놀이공원","遊園地","amusement park","游乐园","遊樂園") },
+    { v:"trad", w:W("전통 가옥","伝統的な建物","traditional buildings","古风建筑","古風建築") }]],
+  ["天空天氣", [
+    { v:"sky", w:W("푸른 하늘","青空","blue sky","蓝天","藍天") },
+    { v:"sunset", w:W("노을","夕焼け","sunset","夕阳","夕陽") },
+    { v:"stars", w:W("밤하늘과 별","星空","starry sky","星空","星空") },
+    { v:"moon", w:W("달밤","月夜","moonlit night","月夜","月夜") },
+    { v:"rain", w:W("비 오는 날","雨の日","rainy day","雨天","雨天") },
+    { v:"snow", w:W("눈 오는 날","雪の日","snowy day","下雪天","下雪天") },
+    { v:"cloud", w:W("구름 위","雲の上","above the clouds","云上","雲上") },
+    { v:"space", w:W("우주","宇宙","outer space","宇宙","宇宙") }]],
+  ["季節節日", [
+    { v:"spring", w:W("벚꽃","桜","cherry blossoms","樱花","櫻花") },
+    { v:"summer", w:W("여름 축제와 불꽃놀이","夏祭りと花火","summer festival with fireworks","夏日祭典和烟花","夏日祭典和煙火") },
+    { v:"autumn", w:W("단풍","紅葉","autumn leaves","红叶","紅葉") },
+    { v:"xmas", w:W("크리스마스","クリスマス","Christmas","圣诞节","聖誕節") },
+    { v:"hallow", w:W("할로윈","ハロウィン","Halloween","万圣节","萬聖節") },
+    { v:"newyear", w:W("설날","お正月","New Year","新年","新年") },
+    { v:"valen", w:W("밸런타인데이","バレンタイン","Valentine's Day","情人节","情人節") },
+    { v:"birth", w:W("생일 파티","誕生日パーティー","birthday party","生日派对","生日派對") },
+    { v:"wedding", w:W("결혼식","結婚式","wedding","婚礼","婚禮") }]]
+];
+BG_GROUPS.slice(1).forEach(g=> FLOW_BG.push(...g[1]));
 /* 自己新增的氣氛、背景，存在 DB.flowOwn.mood / .bg：{ id, w:{ko,ja,en,cn,tw} }。
    選起來時記的是 id；內建的氣氛記中文、背景記 v，舊存檔才讀得到 */
 const ownList = k=> (DB.flowOwn||{})[k] || [];
@@ -185,14 +305,24 @@ function flowCard(on, fill, name, desc, fn){
   if(desc) b.appendChild(el("small", null, desc));
   b.onclick = fn; return b;
 }
-function flowChips(host, own, list, isOn, fn){
-  const g = el("div","flow-chips"), mine = ownList(own); list = list.concat(mine.map(o=> [o.id, ownWord(o).tw]));
-  list.forEach(([v,t])=>{ const b = el("button","flow-chip" + (isOn(v) ? " on" : ""), t); b.setAttribute("aria-pressed", isOn(v) ? "true" : "false");
-    b.onclick = ()=>{ fn(v); saveDB(); flowRedraw(); }; const o = mine.find(x=> x.id === v);
-    if(!o){ g.appendChild(b); return; }
-    const s = el("span","flow-own"), e = el("button","mini","改"); e.setAttribute("aria-label","改「" + t + "」"); e.onclick = ()=> editOwn(own, o); s.appendChild(b); s.appendChild(e); g.appendChild(s); });
-  const add = el("button","flow-chip add","＋ 新增"); add.setAttribute("aria-label", own === "mood" ? "新增氣氛" : "新增背景"); add.onclick = ()=> editOwn(own, null); g.appendChild(add);
-  host.appendChild(g);
+/* 一類一排，點標題打開或收起。收起來時標題旁邊會寫選了什麼 */
+const flowOpen = { "mood常用":true, "bg常用":true };
+function flowFolds(host, own, groups, isOn, fn){
+  const box = el("div","flow-folds"), mine = ownList(own);
+  const chip = (v, t)=>{ const b = el("button","flow-chip" + (isOn(v) ? " on" : ""), t); b.setAttribute("aria-pressed", isOn(v) ? "true" : "false"); b.onclick = ()=>{ fn(v); saveDB(); flowRedraw(); }; return b; };
+  groups.concat([["自己加的", mine.map(o=> [o.id, ownWord(o).tw]), true]]).forEach(([name, list, self])=>{
+    const key = own + name, fold = el("div","flow-fold"), h = el("button","flow-fh"), g = el("div","flow-chips"), sum = el("span","sum"), mark = el("i");
+    const picked = list.filter(([v])=> isOn(v)).map(x=> x[1]);
+    const show = ()=>{ const on = !!flowOpen[key]; g.hidden = !on; h.setAttribute("aria-expanded", on ? "true" : "false"); mark.textContent = on ? "▾" : "▸"; sum.textContent = picked.length ? "已選：" + picked.join("、") : list.length ? list.length + " 個" : "還沒有"; sum.className = "sum" + (picked.length ? " on" : ""); };
+    h.appendChild(mark); h.appendChild(el("b", null, name)); h.appendChild(sum); h.onclick = ()=>{ flowOpen[key] = !flowOpen[key]; show(); };
+    list.forEach(([v,t])=>{
+      if(!self){ g.appendChild(chip(v,t)); return; }
+      const o = mine.find(x=> x.id === v), s = el("span","flow-own"), e = el("button","mini","改"); e.setAttribute("aria-label","改「" + t + "」"); e.onclick = ()=> editOwn(own, o); s.appendChild(chip(v,t)); s.appendChild(e); g.appendChild(s);
+    });
+    if(self){ const add = el("button","flow-chip add","＋ 新增"); add.setAttribute("aria-label", own === "mood" ? "新增氣氛" : "新增背景"); add.onclick = ()=>{ flowOpen[key] = true; editOwn(own, null); }; g.appendChild(add); }
+    show(); fold.appendChild(h); fold.appendChild(g); box.appendChild(fold);
+  });
+  host.appendChild(box);
 }
 
 function flowBody(){
@@ -278,9 +408,9 @@ function flowS3(m, f){
   m.appendChild(el("div","hint","都可以不選。"));
   const sec = t=> m.appendChild(el("div","flow-name", t));
   sec("氣氛");
-  flowChips(m, "mood", FLOW_MOOD.map(x=> [x.tw, x.tw]), t=> f.mood.includes(t), t=>{ const i = f.mood.indexOf(t); if(i >= 0) f.mood.splice(i,1); else f.mood.push(t); });
+  flowFolds(m, "mood", MOOD_GROUPS.map(([n,l])=> [n, l.map(x=> [x.tw, x.tw])]), t=> f.mood.includes(t), t=>{ const i = f.mood.indexOf(t); if(i >= 0) f.mood.splice(i,1); else f.mood.push(t); });
   sec("背景");
-  flowChips(m, "bg", FLOW_BG.map(x=> [x.v, x.w.tw]), t=> f.bg === t, t=>{ f.bg = f.bg === t ? "" : t; });
+  flowFolds(m, "bg", BG_GROUPS.map(([n,l])=> [n, l.map(x=> [x.v, x.w.tw])]), t=> f.bg === t, t=>{ f.bg = f.bg === t ? "" : t; });
   const two = el("div","flow-two");
   const a = el("label"); a.appendChild(el("span","flow-name","預算"));
   const br = el("span","flow-money"); br.appendChild(inp(f.budget, v=>{ f.budget = v; f.cur = f.cur || lang().cur; }, { type:"number", placeholder:"可以不填" }));
