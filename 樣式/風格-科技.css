@@ -715,7 +715,7 @@ input[type=checkbox] + label::before{ background:#11181f; border-radius:4px; box
 .rec-back{ display:none }
 .rec-head{ display:flex; align-items:center; gap:10px } .rec-nm{ flex:1; min-width:0; display:flex; align-items:center; gap:8px } .rec-ti{ font-size:22px; line-height:1.2 }
 #mainwin .rec-nm input{ flex:1; min-width:0; font-size:19px; font-weight:700; color:#5ad8cc; background:none; box-shadow:none; padding:3px 4px; min-height:34px } #mainwin .rec-nm input:hover, #mainwin .rec-nm input:focus{ background:#11181f; box-shadow:inset 0 0 0 1px #233e48 }
-.rec-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:6px 0 12px } .rec-who{ font-size:13px; margin-right:4px } .rec-link{ font-size:12px; color:var(--hot) }
+.rec-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:6px 0 12px } .rec-link{ font-size:12px; color:var(--hot) }
 .rec-acts .mini{ padding:4px 10px; font-size:12px }
 .rec-facts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px 14px; margin:0; padding:11px 14px; background:#17292f; border-radius:10px }
 .rec-facts dt{ font-size:11px; color:var(--ink-2) } .rec-facts dd{ margin:1px 0 0; font-size:13px; font-variant-numeric:tabular-nums }
@@ -726,9 +726,14 @@ input[type=checkbox] + label::before{ background:#11181f; border-radius:4px; box
 .rec-pic img{ width:130px; height:160px; object-fit:cover; object-position:50% 20%; border-radius:10px; background:#11181f; box-shadow:0 0 0 1px #203942; cursor:zoom-in }
 .rec-pics.big{ margin-bottom:8px } .rec-pics.big .rec-pic{ width:auto } .rec-pics.big img{ width:auto; max-width:100%; height:240px; object-fit:contain }
 .rec-pic .tiny{ position:absolute; right:5px; top:5px; background:rgba(17,24,31,.9) }
-.rec-tl{ list-style:none; margin:0; padding:0 0 0 6px } .rec-tl li{ position:relative; display:flex; gap:12px; padding:0 0 12px 16px; border-left:2px solid #1e353e } .rec-tl li:last-child{ border-color:transparent; padding-bottom:0 }
-.rec-tl li::before{ content:""; position:absolute; left:-6px; top:4px; width:10px; height:10px; border-radius:50%; background:#29aea0 }
-.rec-tl time{ flex:0 0 84px; color:var(--ink-2); font-size:12px; font-variant-numeric:tabular-nums } .rec-tl p{ margin:3px 0 0; white-space:pre-wrap } .rec-tl .zh{ color:var(--ink-2) }
+.rec-tl{ list-style:none; margin:0; padding:0 }
+.rec-tl li{ position:relative; display:flex; align-items:baseline; gap:12px; padding:5px 0 5px 24px; font-size:14px; line-height:1.5 }
+.rec-tl li.day{ padding:12px 0 3px; font-size:13px; font-weight:700; color:var(--ink-2) } .rec-tl li.day:first-child{ padding-top:0 }
+.rec-tl li:not(.day)::before{ content:""; position:absolute; z-index:1; left:3px; top:11px; box-sizing:border-box; width:10px; height:10px; border-radius:50%; background:var(--paper); border:2px solid #29aea0 }
+.rec-tl li:not(.day)::after{ content:""; position:absolute; left:7px; top:0; bottom:0; width:2px; background:#1e353e }
+.rec-tl .day + li::after{ top:15px } .rec-tl li:not(.day):has(+ .day)::after, .rec-tl li:last-child::after{ bottom:calc(100% - 15px) }
+.rec-tl li:last-child::before{ background:#29aea0 }
+.rec-tl time{ flex:0 0 42px; color:var(--ink-2); font-size:13px; font-variant-numeric:tabular-nums } .rec-tl p{ margin:3px 0 0; white-space:pre-wrap } .rec-tl .zh{ color:var(--ink-2) }
 .rec-new{ flex:1; min-height:0; overflow:auto; padding:14px max(20px, calc(50% - 340px)) 0; display:flex; flex-direction:column; gap:7px } .rec-new > *{ flex-shrink:0 }
 .rec-new h3{ margin:0 0 4px; font-size:19px; color:#5ad8cc } .rec-new .eyebrow{ margin-top:6px; font-size:13px; font-weight:700 } .rec-paste{ width:100%; font-size:13px; resize:vertical }
 .rec-new > .mini{ align-self:flex-start; padding:5px 12px }
@@ -736,6 +741,7 @@ input[type=checkbox] + label::before{ background:#11181f; border-radius:4px; box
 .rec-foot{ position:sticky; bottom:0; margin-top:auto; display:flex; justify-content:flex-end; gap:8px; padding:10px 0; background:var(--page) } .rec-foot button{ padding:7px 22px; font-size:13px }
 .rec-pics.mine{ margin-bottom:10px } .rec-kind{ width:100% }
 .credit, .credit-text{ box-shadow:none !important; border:none } .credit{ border-radius:8px; background:#11181f } .work-thumb{ box-shadow:none; border-radius:8px } .work-form select{ flex:1; min-width:58px }
+.rec-who.rec-who{ display:flex; flex-wrap:wrap; gap:8px 16px; margin:8px 0 } .rec-who label{ flex:1 1 200px; max-width:320px; display:flex; align-items:center; gap:8px; font-size:13px; font-weight:400; color:var(--ink-2) } .rec-who label span{ flex:0 0 auto } .rec-who input{ flex:1; min-width:0; font-size:14px }
 @media (max-width:600px), (max-width:1023px) and (pointer:coarse){
   :root{ --tbar:34px }
   .win, .win[data-state="win"]{

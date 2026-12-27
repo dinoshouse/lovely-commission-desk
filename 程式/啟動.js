@@ -35,7 +35,7 @@ loadDB().then(()=>{
   applyStyle();
   if(DB.settings.introOff && DB.settings.welcomed) $("#intro").hidden = true;
   else playIntro(welcome, !DB.settings.welcomed);
-  bootShell();
+  bootShell(); catReset();
   renderAll();
   saveDB();          /* 以前直接放在文字裡的圖，這時會搬進倉庫 */
 });

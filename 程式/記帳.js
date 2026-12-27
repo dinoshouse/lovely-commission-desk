@@ -275,6 +275,7 @@ function refreshBudget(){
   const big = document.querySelector(".budget-head .big");
   if(!big) return;
   big.textContent = "NT$" + money(spent);
+  big.nextElementSibling.textContent = " / " + money(budget);
   const bar = document.querySelector(".budget-bar");
   bar.classList.toggle("over", over);
   bar.querySelector("i").style.width = (budget ? Math.min(100, spent/budget*100) : 0) + "%";

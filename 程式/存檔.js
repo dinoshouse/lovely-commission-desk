@@ -76,7 +76,7 @@ async function loadDB(){
     DB=defaultDB(); toast("存檔讀不出來，已載入預設資料",true); }
 }
 function saveDB(){
-  c2Snap(); undoSnap();     /* 「復原」在這裡記一步 */
+  c2Snap(); undoSnap(); catWatch();     /* 「復原」在這裡記一步 */
   clearTimeout(saveT);
   saveT=setTimeout(writeDB,160);
 }
@@ -176,6 +176,6 @@ async function importDB(file){
       DB=Object.assign(d,p);
       DB.settings=Object.assign(d.settings,p.settings||{});
       DB.msgConfig=Object.assign(d.msgConfig,p.msgConfig||{});
-      undoForget(); saveDB(); renderAll(); toast(miss?"匯入完成，但有 "+miss+" 張圖不在備份裡":"匯入完成",!!miss);
+      undoForget(); catReset(); saveDB(); renderAll(); toast(miss?"匯入完成，但有 "+miss+" 張圖不在備份裡":"匯入完成",!!miss);
     });
 }

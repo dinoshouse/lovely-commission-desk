@@ -104,7 +104,7 @@ function startTour(){
   const key = e=>{ if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); end(); } };
   const end = done=>{
     cancelAnimationFrame(raf); document.removeEventListener("click", hit, true); document.removeEventListener("keydown", key, true); n.remove(); tourOff = null;
-    const k = JSON.parse(keep); DB.flow = k.f; if(k.b) DB.boards = k.b; else delete DB.boards; DB.boardId = k.id; DB.settings.lang = k.lang; _c2sel = ""; undoForget();
+    const k = JSON.parse(keep); DB.flow = k.f; if(k.b) DB.boards = k.b; else delete DB.boards; DB.boardId = k.id; DB.settings.lang = k.lang; _c2sel = ""; undoForget(); catReset();
     editing = false; DB.settings.toured = true; saveDB(); tHome();
     if(done !== true) toast("之後可以從「開始 → 新手教程」再看");
   };

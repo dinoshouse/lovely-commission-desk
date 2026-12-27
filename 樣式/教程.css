@@ -15,3 +15,14 @@
 #tour .t-ft button:focus-visible{ outline:2px solid var(--hot,#e59700); outline-offset:2px }
 @media (prefers-reduced-motion:reduce){ #tour *{ animation:none !important; transition:none !important } }
 @media (max-width:360px){ .t-box{ grid-template-columns:56px 1fr; gap:0 10px; padding:12px } .t-cat svg{ width:58px; height:47px } .t-tx p{ font-size:14px } #tour .t-ft button{ padding:0 9px; font-size:13px } .t-ft{ gap:6px } }
+
+/* 小貓彩蛋（程式/小貓.js） */
+.cat-pop{ position:fixed; z-index:60; right:18px; bottom:52px; display:flex; align-items:flex-end; gap:10px; pointer-events:none; animation:cat-in .45s cubic-bezier(.2,1.3,.4,1) }
+.cat-pop > *{ pointer-events:auto }
+.cat-box{ box-sizing:border-box; max-width:min(290px, calc(100vw - 130px)); margin-bottom:26px; padding:12px 14px; background:var(--page,#fff); color:var(--ink); border:2px solid #1c62d6; box-shadow:0 8px 22px rgba(0,0,0,.28) }
+.cat-box p{ margin:0; font-size:15px; line-height:1.6 } .cat-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px } .cat-row button{ min-width:0; padding:6px 12px; font-size:13px; cursor:pointer }
+.cat-face.cat-face, .cat-face.cat-face:hover, .cat-face.cat-face:active{ flex:0 0 auto; min-width:0; min-height:0; padding:0; background:none; border:none; box-shadow:none; cursor:pointer } .cat-face svg{ display:block; width:86px; height:70px; overflow:visible }
+.in-girl .cat-box{ border-color:#efa9b8; border-radius:18px } .in-tech .cat-box{ border-color:#3fd0bb } .in-plain .cat-box{ border-color:transparent; border-radius:12px }
+@keyframes cat-in{ from{ transform:translateY(130px) } }
+@media (max-width:1023px){ .cat-pop{ right:10px; bottom:64px } }
+@media (prefers-reduced-motion:reduce){ .cat-pop{ animation:none } }

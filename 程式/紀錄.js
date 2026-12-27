@@ -196,8 +196,12 @@ function recDetail(m, r){
   h.appendChild(sel(r.status, STATUS, v=>{ r.status = v; }, { after:renderStage }));
   m.appendChild(h);
 
+  /* 畫師直接在這裡打字，左邊清單跟著變 */
+  const who = el("div","rec-who"), seeRow = ()=>{ const s = document.querySelector('.rec-row[data-id="' + r.id + '"]'); if(s) s.replaceChildren(...recRow(r).childNodes); };
+  [["畫師", "artist", "畫師名字"], ["帳號", "account", "@帳號"]].forEach(([t,k,ph])=>{ const l = el("label"); l.appendChild(el("span", null, t)); l.appendChild(inp(r[k], v=>{ r[k] = v; }, { placeholder:ph, live:seeRow })); who.appendChild(l); });
+  m.appendChild(who);
+
   const a = el("div","rec-acts");
-  a.appendChild(el("span","rec-who", (r.artist || "還沒填畫師") + (r.account ? "　" + r.account : "")));
   if(/^https?:/.test(d.link || "")){ const k = el("a","rec-link","打開 CREPE 申請書 ↗"); k.href = d.link; k.target = "_blank"; k.rel = "noopener"; a.appendChild(k); }
   const btn = (t, f, dis)=>{ const b = el("button","mini", t); b.onclick = f; b.disabled = !!dis; a.appendChild(b); return b; };
   btn("貼新的進度", ()=> recNew(r.id));
@@ -233,9 +237,12 @@ function recDetail(m, r){
   if((d.timeline || []).length){
     sec("時間軸");
     const o = el("ol","rec-tl");
+    let day = "";                                  /* 同一天只寫一次日期 */
     d.timeline.forEach(x=>{
+      const [ymd, hm] = String(x.at || "").split(" ");
+      if(ymd !== day){ day = ymd; o.appendChild(el("li","day", ymd.slice(5).replace("-","/").replace(/(^|\/)0/g,"$1"))); }
       const li = el("li"), e = REC_EVENTS.find(k=> k[0].test(x.t)); li.title = x.t;
-      li.appendChild(el("time", null, x.at.slice(5))); const s = el("div"); s.appendChild(el("b", null, e ? e[1] : x.t));
+      li.appendChild(el("time", null, hm || "")); const s = el("div"); s.appendChild(el("b", null, e ? e[1] : x.t));
       if(x.x){ s.appendChild(el("p", null, x.x)); const z = recZh(r, x.x); if(z) s.appendChild(el("p","zh", z)); }
       li.appendChild(s); o.appendChild(li);
     });
@@ -296,6 +303,7 @@ function recSee(){
   const bits = [["畫師",[o.artist,o.account].filter(Boolean).join(" ")],["送出",o.applied],["金額",o.amount != null ? money(o.amount) + " P" : ""],["狀態",o.status],
     ["我填的",o.asks.length ? o.asks.length + " 題" : ""],["時間軸",o.timeline.length ? o.timeline.length + " 筆" : ""],["申請書連結",o.link ? "有" : ""]].filter(x=> x[1]);
   bits.forEach(([k,v])=>{ const s = el("span","rec-bit"); s.appendChild(el("small", null, k)); s.appendChild(document.createTextNode(v)); box.appendChild(s); });
+  if(!o.artist && !(old && old.artist)) box.appendChild(el("div","form-warn","沒有讀到畫師的名字，可能是頁面沒有全選到。可以回去按 Ctrl＋A 再複製一次，或存好之後自己填。"));
   if(old) box.appendChild(el("div","hint","會更新這一單：" + recTitle(old) + (old.artist ? "（" + old.artist + "）" : "")));
 }
 function recTakeFiles(files){
