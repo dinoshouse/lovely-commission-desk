@@ -1,0 +1,69 @@
+/* 月曆和手帳。四款外觀共用，顏色跟著 --ink、--page、--line 走 */
+.cal{ box-sizing:border-box; width:100%; flex:1 1 auto; display:flex; gap:16px; height:100%; min-height:0; padding:4px }
+.cal-main{ flex:1; min-width:0; display:flex; flex-direction:column; min-height:0 }
+.cal-bar{ flex:0 0 auto; display:flex; align-items:center; gap:6px; margin-bottom:8px } .cal-bar h3{ margin:0 4px; font-size:18px; white-space:nowrap } .cal-bar .gap{ flex:1 } .cal-bar select{ font-size:14px }
+.cal-grid{ flex:1; min-height:0; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); grid-template-rows:auto; grid-auto-rows:minmax(64px,1fr); border-top:1px solid var(--line); border-left:1px solid var(--line); overflow:auto }
+.cal-w{ padding:4px 0; text-align:center; font-size:13px; color:var(--ink-2); border-right:1px solid var(--line); border-bottom:1px solid var(--line) }
+#mainwin#mainwin .stage button.cal-day.cal-day{ position:relative; display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:2px; min-width:0; min-height:0; padding:4px 5px 14px; text-align:left; font-weight:400; color:var(--ink); background:none; border:none; border-right:1px solid var(--line); border-bottom:1px solid var(--line); border-radius:0 !important; box-shadow:none; text-shadow:none; overflow:hidden; cursor:pointer }
+#mainwin#mainwin .stage button.cal-day.cal-day:hover{ background:rgba(128,150,190,.12) }
+#mainwin#mainwin .stage button.cal-day.on{ box-shadow:inset 0 0 0 2px var(--hot) }
+.cal-day .num{ flex:0 0 auto; align-self:flex-start; min-width:22px; height:22px; line-height:22px; text-align:center; font-size:14px; border-radius:11px !important } .cal-day.off .num, .cal-w.off{ color:#d0535f } .cal-day.dim > *{ opacity:.42 } .cal-day.today .num{ background:var(--hot); color:var(--page,#fff); font-weight:700 }
+.cal-day .fest{ flex:0 0 auto; font-size:12.5px; line-height:1.3; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.cal-day .fest.k-h{ color:#c8434f } .cal-day .fest.k-l{ color:#c94c86 }
+.cal-day .evs{ display:flex; flex-direction:column; gap:2px; min-height:0 } .cal-day .more{ font-size:12px; color:var(--ink-2) }
+.ev{ --c:120,130,150; display:block; padding:1px 5px; font-size:12.5px; line-height:1.4; color:var(--ink); background:rgba(var(--c),.2); border-left:3px solid rgb(var(--c)); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; border-radius:3px !important }
+.e-plan{ --c:240,150,40 } .e-want{ --c:226,90,150 } .e-due{ --c:60,130,235 } .e-late{ --c:215,60,50 } .e-pay{ --c:190,150,20 } .e-done{ --c:50,165,110 }
+.cal-day .runs{ position:absolute; left:0; right:0; bottom:2px; display:flex; flex-direction:column; gap:1px } .cal-day .runs i{ height:3px; border-radius:0 !important }
+.r0{ background:#4b8ff0 } .r1{ background:#f0a03c } .r2{ background:#5cb98a } .runs .a{ margin-left:5px } .runs .z{ margin-right:5px }
+.cal-legend{ flex:0 0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:8px; font-size:13px; color:var(--ink-2) } .cal-legend i{ display:inline-block; width:14px; height:4px; margin-right:6px; vertical-align:middle }
+.cal-side{ flex:0 0 300px; min-height:0; padding-right:4px } .cal-side h4{ margin:16px 0 6px; font-size:14px; color:var(--ink-2) }
+.cal-hd b{ display:block; font-size:18px } .cal-hd span{ font-size:13px; color:var(--ink-2) }
+.cal-fests{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 6px } #mainwin#mainwin .stage .fest-b.fest-b{ min-width:0; min-height:0; padding:5px 10px; font-size:13.5px; font-weight:400; white-space:normal; text-align:left; cursor:pointer }
+#mainwin#mainwin .stage button.cal-row.cal-row{ display:flex; align-items:center; gap:8px; width:100%; min-height:36px; padding:5px 4px; text-align:left; font-size:14px; font-weight:400; background:none; border:none; border-bottom:1px solid var(--line); border-radius:0 !important; box-shadow:none; color:var(--ink); cursor:pointer } .cal-row time{ flex:0 0 40px; color:var(--ink-2) } .cal-row .ev{ flex:0 0 auto } .cal-row .tx{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.cal-plan{ display:flex; flex-direction:column; gap:7px; margin-bottom:10px; padding:10px; border:1px solid var(--line) } .cal-plan input, .cal-plan textarea, .cal-plan select{ width:100%; min-width:0; box-sizing:border-box; font-size:14px } .plan-r{ display:flex; gap:5px; align-items:center } .plan-r > *{ flex:1 1 0 } .plan-r .tiny{ flex:0 0 26px; height:26px } .cal-plan .solid{ align-self:flex-start }
+#mainwin#mainwin .stage .cal-add.cal-add{ width:100%; padding:9px; font-size:14px; cursor:pointer }
+
+.book-wrap{ box-sizing:border-box; width:100%; flex:1 1 auto; height:100%; min-height:0; padding:8px 4px } .book-bar{ display:flex; align-items:center; gap:7px; margin-bottom:10px } .book-bar .gap{ flex:1 } .book-bar select{ min-width:0; max-width:300px; font-size:14px }
+.book-tools{ display:flex; flex-wrap:wrap; align-items:center; gap:7px 26px; margin-bottom:12px; font-size:13px } .bt-g{ display:flex; flex-wrap:wrap; align-items:center; gap:6px } .bt-g > span{ color:var(--ink-2) } #mainwin#mainwin .stage .bt-s.bt-s{ min-width:0; width:44px; height:44px; padding:4px; cursor:pointer } .bt-s img{ display:block; width:100%; height:100% }
+.book{ --bk:#fffdf6; --bi:#43382f; --b2:#8a7a6a; --bl:rgba(120,140,180,.28); position:relative; display:grid; grid-template-columns:1fr 1fr; max-width:1040px; margin:0 auto 14px; color:var(--bi); background:var(--bk); box-shadow:0 0 0 1px rgba(90,70,50,.25), 4px 5px 0 -1px #efe7d6, 4px 5px 0 0 rgba(90,70,50,.25), 0 10px 24px rgba(40,30,20,.22) }
+.book::after{ content:""; position:absolute; top:0; bottom:0; left:50%; width:46px; margin-left:-23px; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(90,70,50,.16) 48%,rgba(90,70,50,.26) 50%,rgba(90,70,50,.16) 52%,transparent) }
+.pg{ min-width:0; padding:24px 34px 26px; min-height:480px; box-sizing:border-box } .p-grid .pg{ background-image:linear-gradient(var(--bl) 1px,transparent 1px),linear-gradient(90deg,var(--bl) 1px,transparent 1px); background-size:20px 20px } .p-dot .pg{ background-image:radial-gradient(rgba(120,140,180,.5) 1.2px,transparent 1.6px); background-size:18px 18px }
+.pg-date{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px } .pg-date b{ font-size:34px; line-height:1.1; font-weight:700; letter-spacing:.02em } .pg-date span{ font-size:14px; color:var(--b2) } .pg-date em{ font-style:normal; font-size:13.5px; padding:1px 9px; border:1.5px solid #c8575f; color:#b5434c; transform:rotate(-3deg) }
+.pg-pics{ display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:26px 20px; padding:30px 0 10px }
+#mainwin#mainwin .stage button.photo.photo{ position:relative; display:block; width:min(290px,84%); min-width:0; padding:10px 10px 8px; color:#5c4f43; background:#fff; border:none; border-radius:2px !important; box-shadow:0 1px 2px rgba(50,40,30,.3),0 5px 14px rgba(50,40,30,.2); font-size:13.5px; font-weight:400; text-shadow:none; transform:rotate(-2deg); cursor:pointer }
+#mainwin#mainwin .stage .n2 .photo.photo, #mainwin#mainwin .stage .n3 .photo.photo{ width:44% } .photo:nth-child(2){ transform:rotate(2.5deg) !important } .photo:nth-child(3){ transform:rotate(-1deg) !important }
+.photo img{ display:block; width:100%; max-height:340px; object-fit:contain; background:#f7f4ee } .photo span{ display:block; margin-top:7px; text-align:center } #mainwin#mainwin .stage button.photo.none{ height:220px; color:#8a7a6a }
+.photo::before{ content:""; position:absolute; top:-11px; left:50%; width:84px; height:22px; margin-left:-42px; transform:rotate(-3deg); background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px),var(--t); opacity:.86 } .t-pink{ --t:#f6b3c4 } .t-yellow{ --t:#f6dc86 } .t-mint{ --t:#a9ddc6 } .t-blue{ --t:#a9cdf0 } .pg-more{ text-align:center; font-size:13px; color:var(--b2) }
+#mainwin#mainwin .stage input.pg-ti.pg-ti{ width:100%; box-sizing:border-box; padding:2px 0 6px; font-size:22px; font-weight:700; color:var(--bi); background:none; border:none; border-bottom:2px solid rgba(90,70,50,.35); border-radius:0 !important; box-shadow:none }
+.pg-facts{ display:flex; flex-wrap:wrap; gap:8px 22px; margin:12px 0 } .pg-facts dt{ font-size:12.5px; color:var(--b2) } .pg-facts dd{ margin:0; font-size:15px }
+.pg-mood{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px } #mainwin#mainwin .stage .pg-mood .tpl.tpl{ min-width:0; padding:4px 11px; font-size:13px; color:#6b5b4d; background:rgba(255,255,255,.7); border:1px solid rgba(90,70,50,.35); border-radius:14px !important; box-shadow:none; text-shadow:none; cursor:pointer } #mainwin#mainwin .stage .pg-mood .tpl.on{ color:#fff; background:#c8575f; border-color:#c8575f }
+#mainwin#mainwin .stage textarea.pg-text.pg-text{ display:block; width:100%; box-sizing:border-box; min-height:252px; margin-bottom:12px; padding:0 2px; resize:vertical; font-size:16px; line-height:28px; color:var(--bi); background:none; border:none; border-radius:0 !important; box-shadow:none } #mainwin#mainwin .stage .p-line textarea.pg-text.pg-text{ background:repeating-linear-gradient(transparent 0 27px,var(--bl) 27px 28px); background-attachment:local } .pg-text::placeholder, .pg-ti::placeholder{ color:#8f8273 }
+.stick{ position:absolute; z-index:2; width:60px; height:60px; margin:-30px 0 0 -30px; pointer-events:none } .stick img{ display:block; width:100%; height:100%; transform:rotate(var(--tilt)); filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 2px rgba(50,40,30,.3)) } .stick.edit{ pointer-events:auto; cursor:grab; touch-action:none; outline:1.5px dashed rgba(90,70,50,.5) } .stick .tiny{ position:absolute; top:-12px; right:-12px; width:24px !important; height:24px !important }
+@media (max-width:1023px){
+  .cal{ display:block; height:auto; padding:0 } .cal-grid{ overflow:visible; grid-auto-rows:minmax(74px,auto) } .cal-side{ padding:16px 2px 8px }
+  .cal-day .ev{ height:6px; padding:0; border-left:0; background:rgb(var(--c)) } .cal-day .ev span, .cal-day .more{ display:none }
+}
+@media (max-width:700px){
+  .cal-bar{ flex-wrap:wrap } #mainwin#mainwin .stage button.cal-day.cal-day{ padding:3px 2px 14px } .cal-day .fest{ font-size:11.5px; line-height:1.25; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:break-all }
+  .book{ grid-template-columns:1fr } .book::after{ display:none } .pg{ padding:18px 18px 20px; min-height:0 } .pg-l{ border-bottom:2px dashed rgba(90,70,50,.3) } .book-bar{ flex-wrap:wrap } .book-bar select{ flex:1 1 120px } .book-bar .gap{ display:none }
+}
+.e-mark{ --c:225,60,95 } .cal-day .fest.k-m{ color:#a04bc4 } .cal-day .fest.k-d{ color:#d13c78 } .cal-day .fest.k-p{ color:#b26a12 }
+:root[data-style=tech] .cal-day .fest.k-m{ color:#cf9bf0 } :root[data-style=tech] .cal-day .fest:is(.k-d,.k-l){ color:#ff9cc0 } :root[data-style=tech] .cal-day .fest.k-p{ color:#f0bd78 } :root[data-style=tech] .cal-day .fest.k-h{ color:#ff9a9a }
+.cat-box{ position:relative } .cat-box .cat-x{ position:absolute; top:4px; right:4px; width:28px; height:28px; padding:0; font-size:14px; background:none; border:none; color:inherit; cursor:pointer } .cat-box p{ padding-right:22px }
+#mainwin#mainwin .photo img, #mainwin#mainwin .photo{ border-radius:0 !important }
+#mainwin#mainwin .stage .pg-mood .tpl.tpl.on{ color:#fff; background:#c8575f; border-color:#c8575f }
+/* 手帳第二個跨頁：紙是米色，所以字和線固定成深色，不跟外觀 */
+.book{ --ink:#43382f; --ink-2:#75665a; --ink-3:#75665a; --line:rgba(90,70,50,.3); --paper:#fffdf6; --page:#fffdf6 }
+.book-2 .pg.rec-main{ display:block; overflow:visible; padding:22px 34px 26px; font-size:14px }
+.book-2 .rec-head{ justify-content:flex-start } .book-2 .rec-facts, .book-2 .form-card{ background:rgba(255,255,255,.75); color:var(--ink) } .book-2 .form-card *{ color:inherit } .book-2 .rec-sec h4{ color:var(--ink) }
+#mainwin#mainwin .book-2 :is(input,select,textarea){ color:var(--ink); background-color:#fff; border:1px solid var(--line); box-shadow:none }
+.rec-tl .own > div{ flex:1; display:flex; flex-wrap:wrap; align-items:center; gap:6px } .rec-tl .own input{ font-size:14px } .rec-tl .own input:not([type=date]){ flex:1 1 150px; min-width:0 } .rec-tl .own .tiny{ position:static; flex:0 0 26px; height:26px }
+@media (max-width:700px){ .book-2 .pg.rec-main{ padding:18px 14px } .book-2 .pg:first-child{ border-bottom:2px dashed rgba(90,70,50,.3) } }
+/* 複製之後的清單 */
+.copy-chk{ display:flex; flex-direction:column; gap:12px; font-size:14px; line-height:1.6 } .copy-chk p{ margin:2px 0 0 } .copy-chk .ck-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px } .copy-chk .ck-miss{ padding:10px 12px; background:rgba(240,170,40,.16); border-left:4px solid #e59a1c }
+.rec-links{ display:flex; flex-wrap:wrap; gap:8px 16px; margin:0 0 12px } .rec-links .lk{ flex:1 1 240px; min-width:0; display:flex; align-items:flex-end; gap:8px } .rec-links label{ flex:1; min-width:0 } .rec-links label span{ display:block; font-size:12px; color:var(--ink-2) } .rec-links input{ width:100%; box-sizing:border-box } .rec-links .rec-link{ flex:0 0 auto; padding:5px 0; white-space:nowrap }
+.cal-plan .rec-links{ margin:0 } .cal-plan .rec-links .lk{ flex-basis:100% }
+.rec-links label span{ white-space:nowrap } .copy-chk{ margin-bottom:14px }
+#mainwin#mainwin .book :is(.form-card,.form-head,.kr,.zh,.rec-none){ background:rgba(255,255,255,.6); color:#43382f; border-color:rgba(90,70,50,.25) } .book .rec-link{ color:#2459a8 }
+.cat-pop .cat-box .cat-x.cat-x{ top:6px; right:6px; width:28px; min-width:0; height:28px; min-height:0; padding:0 !important; background:none !important; border:none !important; box-shadow:none !important } .cat-pop .cat-box p{ padding-right:30px }
+.rec-links .lk{ align-items:center } .rec-links label{ display:flex; align-items:center; gap:8px } .rec-links input{ flex:1; min-width:0; font-size:14px }

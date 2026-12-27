@@ -6,6 +6,8 @@ const GUIDE_FILES = [
   {name:"圖庫", src:"圖片/說明/圖庫.webp"},
   {name:"外觀", src:"圖片/說明/外觀.webp"},
   {name:"委託", src:"圖片/說明/委託.webp"},
+  {name:"手帳", src:"圖片/說明/手帳.webp"},
+  {name:"月曆", src:"圖片/說明/月曆.webp"},
   {name:"桌面", src:"圖片/說明/桌面.webp"},
   {name:"構圖", src:"圖片/說明/構圖.webp"},
   {name:"紀錄", src:"圖片/說明/紀錄.webp"},

@@ -32,10 +32,10 @@ async function copyText(text, ok){
     else{
       const ta=document.createElement("textarea");
       ta.value=text; ta.style.cssText="position:fixed;opacity:0";
-      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      document.body.appendChild(ta); ta.select(); const done=document.execCommand("copy"); ta.remove(); if(!done) throw 0;
     }
-    toast(ok||"已複製");
-  }catch(e){ toast("複製失敗，請手動選取文字",true); }
+    toast(ok||"已複製"); return true;
+  }catch(e){ toast("複製失敗，請手動選取文字",true); return false; }
 }
 function tint(hex,amt){
   try{

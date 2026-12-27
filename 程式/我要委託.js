@@ -451,8 +451,23 @@ function flowS5(m, f){
   }
   g.appendChild(left);
   g.appendChild(splitter("msg", { def:Math.min(270, Math.round(innerWidth*.32)), min:200, max:520 }));
-  outPanels(g, flowMsg(), f.out = f.out || {}, f.kind + "|" + lang().v);
+  outPanels(g, flowMsg(), f.out = f.out || {}, f.kind + "|" + lang().v, flowCheck);
   m.appendChild(g);
+}
+
+/* 複製之後的清單：寫了什麼、還缺什麼 */
+function flowCheck(){
+  const f = FL(), cs = flowChars(), o = { has:["委託類型"], miss:[], send:[], warn:flowLines().raw.filter(t=> !/設定還沒填/.test(t)) }, put = (ok, t, s)=> ok ? o.has.push(t) : o.miss.push([t, ()=> flowGo(s)]);
+  put(cs.length, "角色", 1);
+  cs.forEach(c=> put(!!flowWear(c), (cs.length > 1 ? c.name + "的" : "") + "服裝", 2));
+  put(f.mood.length, "氣氛", 3); put(!!bgOf(f.bg), "背景", 3); put(Number(f.budget) > 0, "預算", 3); put(!!f.due, "希望完成日", 3);
+  o.has.push(f.skipBoard || !flowBoardNow() ? "構圖交給畫師" : "請對方看構圖圖片");
+  if(f.kind !== "dm") cs.forEach(c=>{ if(descOf(c, lang().v)) o.has.push(c.name + "的設定"); else o.miss.push([c.name + "的" + lang().t + "設定", ()=>{ ci = DB.characters.indexOf(c); goTab("chars"); }]); });
+  if((f.more || "").trim()) o.has.push("另外想說的");
+  if(flowBoardNow() && !f.skipBoard) o.send.push("構圖圖片：按左邊「↓ 存構圖圖片」");
+  o.send.push("角色參考圖：按左邊「預覽委託需求」可以排成一張");
+  if(o.warn.length && lang().v !== "tw") o.warn = o.warn.map(t=> t + "：還是你打的原文，沒有翻譯");
+  return o;
 }
 
 /* 存成一筆委託，記帳會一起有，構圖板也綁上去 */
@@ -462,7 +477,7 @@ function flowToLedger(){
   const j = DB.commissions[0], b = flowBoardNow();
   j.content = t.w.tw + "：" + flowChars().map(c=> c.name).join("、");
   j.name = j.content;
-  j.charIds = f.chars.slice(); j.dueDate = f.due || "";
+  j.charIds = f.chars.slice(); j.eta = f.due || "";
   if(l.v !== "ko") j.platform = "其他";
   j.currency = Number(f.budget) ? (f.cur || l.cur) : l.v === "ko" ? "P10K" : l.cur;
   if(Number(f.budget)) j.note = "預算 " + money(f.budget) + " " + FLOW_CUR.find(c=> c.v === j.currency).t;

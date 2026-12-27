@@ -34,6 +34,7 @@ function fillMissingFields(list){
   return list;
 }
 
+const TOUR_DEMO="tour-demo";   /* 教程借來示範的那一筆委託 */
 async function loadDB(){
   let raw=null;
   try{
@@ -48,6 +49,7 @@ async function loadDB(){
         */
     const storedSeed = typeof p.seedVersion === "number" ? p.seedVersion : 0;
     DB=Object.assign(d,p);
+    if(Array.isArray(DB.commissions)) DB.commissions=DB.commissions.filter(x=>x.id!==TOUR_DEMO);   /* 教程看到一半就關掉，留下的示範 */
     DB.settings=Object.assign(d.settings,p.settings||{});
     DB.msgConfig=Object.assign(d.msgConfig,p.msgConfig||{});
     if(!Array.isArray(DB.characters)||!DB.characters.length) DB.characters=seedCharacters();

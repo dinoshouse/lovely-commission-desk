@@ -60,7 +60,7 @@ function girl(o){
     const f = path.join(tmp, "s.png"); await (clip ? p.locator(clip).screenshot({ path:f }) : p.screenshot({ path:f }));
     execFileSync("python3", ["-I","-c","import sys;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');w=1300;i=i.resize((w,round(i.height*w/i.width)),3) if i.width>w else i;i.save(sys.argv[2],quality=74,method=6)", f, path.join(OUT, n + ".webp")]);
   };
-  await p.evaluate(()=> renderHome()); await shot("桌面");
+  await p.evaluate(()=>{ renderHome(); if(catOff) catOff(); catReset(); }); await shot("桌面");
   const go = (t, f)=> p.evaluate(([t,f])=>{ goTab(t); if(f) (0,eval)(f); }, [t,f]);
   await go("chars"); await shot("角色", "#mainwin");
   await p.evaluate(()=>{ DB.flow = { step:3, type:"duo", chars:[DB.characters[0].id,"demo2"], wear:{ [DB.characters[0].id]:{v:"o:o1"}, demo2:{v:"free"} }, mood:["溫柔","可愛"], bg:"simple", budget:"50000", due:todayStr().slice(0,4)+"-12-31", kind:"apply" };
@@ -69,6 +69,12 @@ function girl(o){
   await shot("委託", "#mainwin");
   await go("board"); await p.waitForTimeout(500); await shot("構圖", "#mainwin");
   await go("orders", "openRecord('j1')"); await shot("紀錄", "#mainwin");
+  await p.evaluate(()=>{ const r = DB.commissions.find(x=> x.id === "j1"); r.diary = { text:"收到圖的時候在捷運上差點叫出聲。\n頭髮的顏色和想的一模一樣，下次想再找一樣的畫師。", mood:"超開心", paper:"line", tape:"pink", stick:[{ k:"heart", x:.42, y:.12 },{ k:"cat", x:.07, y:.9 },{ k:"tulip", x:.94, y:.9 }] }; });
+  await go("orders", "recMode='book';recPick='j1';renderStage()"); await shot("手帳", "#mainwin");
+  await p.evaluate(()=>{ recMode = "list"; const y = todayStr().slice(0,4); DB.plans = [{ id:"p1", date:y + "-08-02", kind:"get", artist:"@畫師", what:"兔女郎日賀圖", charIds:[], note:"" }]; DB.marks = [{ id:"m1", date:(y-2) + "-08-16", name:"相遇", who:"小夏" }];
+    DB.commissions.push({ id:"j9", artist:"阿海", account:"", platform:"", content:"雙人全身", charIds:[], amount:"", currency:"P10K", orderDate:y + "-08-05", dueDate:"", eta:y + "-08-21", status:"進行中", reviewed:false, note:"" }); });
+  await go("cal", "calGo(todayStr().slice(0,4)+'-08-02')"); await shot("月曆", "#mainwin");
+  await p.evaluate(()=>{ DB.commissions = DB.commissions.filter(x=> x.id !== "j9"); DB.plans = []; DB.marks = []; });
   await go("ledger"); await shot("記帳", "#mainwin");
   await go("pics"); await shot("圖庫", "#mainwin");
   await p.evaluate(()=>{ tplId = "revise"; DB.settings.lang = "ja"; goTab("msg"); msgData().items = "髪をもう少し短くしてください\nリボンを青にしてください"; saveDB(); renderStage(); }); await shot("訊息", "#mainwin");

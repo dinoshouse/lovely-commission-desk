@@ -8,7 +8,7 @@
    新增一頁：在 UNDO_KEYS 寫它的資料放在 DB 的哪幾格。
    ============================================================ */
 const UNDO_KEYS = {
-  chars:["characters"], pics:["gallery"], orders:["commissions","finished"], ledger:["commissions"],
+  chars:["characters"], pics:["gallery"], orders:["commissions","finished"], ledger:["commissions"], cal:["plans","marks","commissions"],
   msg:["msgData","msgOut","msgBlocks","msgEdit","msgConfig"], flow:["flow","flowOwn","msgBlocks","msgEdit","msgConfig"]
 };
 /* 我要委託：走到第幾步、連到哪塊板子，不算一個動作 */

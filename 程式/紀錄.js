@@ -120,13 +120,13 @@ function recZh(r, s){
 /* ── 外框：委託單／成品 切換 ───────────────────────── */
 function ordersBody(){
   const wrap = el("div","pics"), bar = el("div","mode-bar");
-  [["list","委託單",(DB.commissions||[]).length],["work","成品",(DB.finished||[]).length]].forEach(([m,t,n])=>{
+  [["list","委託單",(DB.commissions||[]).length],["work","成品",(DB.finished||[]).length],["book","手帳",0]].forEach(([m,t,n])=>{
     const b = el("button","mode" + (recMode === m ? " on" : ""), t + (n ? "　" + n : ""));
     b.onclick = ()=>{ recMode = m; recDraft = null; renderStage(); };
     bar.appendChild(b);
   });
   wrap.appendChild(bar);
-  wrap.appendChild(recMode === "work" ? worksBody() : recDraft ? recImport() : recList());
+  wrap.appendChild(recMode === "book" ? bookBody() : recMode === "work" ? worksBody() : recDraft ? recImport() : recList());
   return wrap;
 }
 
@@ -185,26 +185,55 @@ function recCard(box, r, q, a){
   box.appendChild(c);
 }
 
-function recDetail(m, r){
+/* 使用者貼的網址：沒寫 https:// 就補上；不是網址就回傳空的，不給開 */
+function safeUrl(v){
+  v = (v || "").trim(); if(!v || /\s/.test(v)) return "";
+  if(!/^https?:\/\//i.test(v)){ if(/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(v) || !/^[^\/]+\.[^\/]{2,}/.test(v)) return ""; v = "https://" + v; }
+  try{ return new URL(v).href; }catch(e){ return ""; }
+}
+/* 畫師連結、商品連結：打字的格子＋「打開」。委託單、手帳、月曆的計畫都用這個 */
+function linkRow(o){
+  const w = el("div","rec-links");
+  [["畫師連結","artistUrl","CREPE 首頁、X、IG 的網址"],["商品連結","itemUrl","你下單的那個頁面"]].forEach(([t,k,ph])=>{
+    const l = el("label"), a = el("a","rec-link","打開 ↗"), see = ()=>{ const u = safeUrl(o[k]); a.hidden = !u; if(u) a.href = u; else a.removeAttribute("href"); };
+    a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("aria-label", "打開" + t);
+    l.appendChild(el("span", null, t)); l.appendChild(inp(o[k], v=>{ o[k] = v; }, { placeholder:ph, live:see })); see();
+    const g = el("div","lk"); g.appendChild(l); g.appendChild(a); w.appendChild(g);
+  });
+  return w;
+}
+/* 再委託一次：把畫師、連結、角色帶到新的一筆 */
+function recAgain(r){
+  const n = { id:"x" + Date.now().toString(36), artist:r.artist, account:r.account, platform:r.platform, content:"", charIds:(r.charIds || []).slice(), amount:"", currency:r.currency, artistUrl:r.artistUrl || "", itemUrl:r.itemUrl || "",
+    orderDate:todayStr(), dueDate:"", status:"洽談中", reviewed:false, note:"" };
+  DB.commissions.unshift(n); recPick = n.id; saveDB(); renderStage(); toast("開了新的一筆，畫師和連結都帶過來了");
+}
+
+/* part：不寫是整張；手帳用 "l"、"r" 分成左右兩頁。加欄位加在這裡，手帳就會一起有 */
+function recDetail(m, r, part){
   const d = recOf(r), works = recWorks(r), pics = d.pics || [];
-  const bk = el("button","mini rec-back","← 全部委託"); bk.onclick = ()=>{ recPick = ""; renderStage(); }; m.appendChild(bk);
+  if(part !== "r"){
+  const bk = el("button","mini rec-back","← 全部委託"); bk.onclick = ()=>{ recPick = ""; renderStage(); }; if(!part) m.appendChild(bk);
 
   const h = el("div","rec-head"), nm = el("div","rec-nm");
   if(d.title) nm.appendChild(el("span","rec-ti", d.title));
   nm.appendChild(inp(r.content, v=>{ r.content = v; const b = document.querySelector('.rec-row[data-id="' + r.id + '"] b'); if(b) b.textContent = recTitle(r); }, { placeholder:"幫這一單取個好認的名字" }));
-  h.appendChild(nm);
+  if(!part) h.appendChild(nm);
   h.appendChild(sel(r.status, STATUS, v=>{ r.status = v; }, { after:renderStage }));
   m.appendChild(h);
 
   /* 畫師直接在這裡打字，左邊清單跟著變 */
   const who = el("div","rec-who"), seeRow = ()=>{ const s = document.querySelector('.rec-row[data-id="' + r.id + '"]'); if(s) s.replaceChildren(...recRow(r).childNodes); };
   [["畫師", "artist", "畫師名字"], ["帳號", "account", "@帳號"]].forEach(([t,k,ph])=>{ const l = el("label"); l.appendChild(el("span", null, t)); l.appendChild(inp(r[k], v=>{ r[k] = v; }, { placeholder:ph, live:seeRow })); who.appendChild(l); });
-  m.appendChild(who);
+  { const l = el("label"); l.appendChild(el("span", null, "預計送達")); l.appendChild(inp(etaOf(r), v=>{ r.eta = v; }, { type:"date" })); who.appendChild(l); }
+  { const l = el("label"); l.appendChild(el("span", null, "完成日")); l.appendChild(inp((d.done || "").slice(0,10), v=>{ (r.rec = r.rec || {}).done = v; }, { type:"date" })); who.appendChild(l); }
+  m.appendChild(who); m.appendChild(linkRow(r));
 
   const a = el("div","rec-acts");
   if(/^https?:/.test(d.link || "")){ const k = el("a","rec-link","打開 CREPE 申請書 ↗"); k.href = d.link; k.target = "_blank"; k.rel = "noopener"; a.appendChild(k); }
   const btn = (t, f, dis)=>{ const b = el("button","mini", t); b.onclick = f; b.disabled = !!dis; a.appendChild(b); return b; };
   btn("貼新的進度", ()=> recNew(r.id));
+  btn("再委託一次", ()=> recAgain(r));
   btn("看記帳", ()=>{ ledMonth = null; ledPage = Math.floor(DB.commissions.indexOf(r) / LEDGER_PER); goTab("ledger"); });
   btn("刪除", ()=> delCommission(r));
   m.appendChild(a);
@@ -215,7 +244,9 @@ function recDetail(m, r){
   const ed = /^(\d+)회\s*\((\d+)회\)/.exec(d.edits || ""); fact("修改次數", ed ? ed[1] + " 次（剩 " + ed[2] + " 次）" : d.edits); fact("編號", d.refNo);
   m.appendChild(f);
 
+  }
   const sec = (t, act, fn)=>{ const s = el("div","rec-sec"); s.appendChild(el("h4", null, t)); if(act){ const b = el("button","mini", act); b.onclick = fn; s.appendChild(b); } m.appendChild(s); };
+  if(part !== "r"){
   sec("成品", "＋ 放成品", ()=>{ finTo = r.id; $("#finFile").click(); });
   if(works.length){
     const g = el("div","rec-pics big");
@@ -232,22 +263,34 @@ function recDetail(m, r){
   if((d.asks || []).length) d.asks.forEach(x=> recCard(m, r, x.q, x.a));
   else m.appendChild(el("div","hint","還沒有。按「貼新的進度」，把委託頁的文字貼進來。"));
 
+  }
+  if(part === "l") return;
   if(d.agree || d.msg){ sec("畫師說的話"); [["談好的條件",d.agree],["交件時",d.msg]].forEach(([q,t])=>{ if(t) recCard(m, r, q, t); }); }
-  if(d.review){ sec("我寫的評價"); recCard(m, r, "公開評價", d.review); }
-  if((d.timeline || []).length){
-    sec("時間軸");
+  sec("我寫的評價", d.review ? "複製" : "", ()=> copyText(recOf(r).review, "已複製評價"));
+  m.appendChild(inp(d.review, v=>{ (r.rec = r.rec || {}).review = v; }, { multi:true, rows:3, placeholder:"交圖後的感想，可以先寫好再貼去評價" }));
+  { const z = recZh(r, d.review); if(z) m.appendChild(el("div","hint", z)); }
+  sec("時間軸", "＋ 記一筆", ()=>{ const t = new Date(), x = r.rec = r.rec || {}; (x.log = x.log || []).push({ at:calOf(t) + " " + calPad(t.getHours()) + ":" + calPad(t.getMinutes()), x:"" }); saveDB(); renderStage(); const n = [...document.querySelectorAll(".rec-tl .own input:not([type])")].pop() || [...document.querySelectorAll(".rec-tl .own input[type=text]")].pop(); if(n) n.focus(); });
+  /* 貼上來的在 timeline，自己記的在 log。分開放，再貼一次進度才不會蓋掉 */
+  const log = d.log || [], tl = (d.timeline || []).concat(log).sort((a,b)=> String(a.at || "").localeCompare(String(b.at || "")));
+  if(tl.length){
     const o = el("ol","rec-tl");
     let day = "";                                  /* 同一天只寫一次日期 */
-    d.timeline.forEach(x=>{
+    tl.forEach(x=>{
       const [ymd, hm] = String(x.at || "").split(" ");
       if(ymd !== day){ day = ymd; o.appendChild(el("li","day", ymd.slice(5).replace("-","/").replace(/(^|\/)0/g,"$1"))); }
-      const li = el("li"), e = REC_EVENTS.find(k=> k[0].test(x.t)); li.title = x.t;
-      li.appendChild(el("time", null, hm || "")); const s = el("div"); s.appendChild(el("b", null, e ? e[1] : x.t));
-      if(x.x){ s.appendChild(el("p", null, x.x)); const z = recZh(r, x.x); if(z) s.appendChild(el("p","zh", z)); }
+      const li = el("li"), s = el("div"); li.appendChild(el("time", null, hm || ""));
+      if(log.includes(x)){
+        li.className = "own"; s.appendChild(inp(x.x, v=>{ x.x = v; }, { placeholder:"發生什麼事，例如 收到草稿" }));
+        const w = inp(ymd, v=>{ if(v) x.at = v + " " + (hm || "00:00"); }, { type:"date", onChangeOnly:true, after:renderStage }); w.setAttribute("aria-label","改日期"); s.appendChild(w);
+        const del = el("button","tiny","✕"); del.setAttribute("aria-label","刪掉這一筆"); del.onclick = ()=>{ log.splice(log.indexOf(x), 1); saveDB(); renderStage(); }; s.appendChild(del);
+      }else{
+        const e = REC_EVENTS.find(k=> k[0].test(x.t)); li.title = x.t; s.appendChild(el("b", null, e ? e[1] : x.t));
+        if(x.x){ s.appendChild(el("p", null, x.x)); const z = recZh(r, x.x); if(z) s.appendChild(el("p","zh", z)); }
+      }
       li.appendChild(s); o.appendChild(li);
     });
     m.appendChild(o);
-  }
+  }else m.appendChild(el("div","hint","貼上 CREPE 的進度會自動排好，也可以按「＋ 記一筆」自己寫。"));
   sec("角色"); m.appendChild(charPicker(r));
   sec("自己的筆記"); m.appendChild(inp(r.note, v=>{ r.note = v; }, { multi:true, rows:2, placeholder:"例如：交得很快，下次還想找" }));
 }

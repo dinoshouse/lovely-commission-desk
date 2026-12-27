@@ -102,6 +102,17 @@ def folder():                       # 資料夾：委託紀錄
     A.fill(A.rrect(15, 28, 18, 7, 1), "#ffffff", line="#b88a2a"); A.line([(18, 31), (29, 31)], "#c9a24c")
     return A
 
+def calendar():                     # 月曆
+    A = Art()
+    A.fill(shift(A.rrect(6, 8, 35, 34, 2), 2, 2), "#aab4c5")
+    A.fill(A.rrect(6, 8, 35, 34, 2), "#ffffff", "#e6edf7", line=INK)
+    A.fill(A.rrect(6, 8, 35, 10, 2), "#f0705a", "#c9402f", line="#7a1d14"); A.line([(8, 10), (38, 10)], "#ffb3a0")
+    for x in (13, 31): A.fill(A.rrect(x, 4, 4, 9, 1), "#e9edf3", "#a9b4c4", line=INK)
+    for y in (22, 28, 34):
+        for x in (10, 17, 24, 31): A.fill(A.rrect(x, y, 5, 4, 0), "#cfe0f5")
+    A.fill(A.heart(26.5, 30, 5.5), "#ff8fa8", "#e2503f", line="#7a1d14")
+    return A
+
 def coins():                        # 帳本和硬幣
     A = Art()
     A.fill(A.rrect(6, 5, 30, 38, 2), "#2f9a72", "#1f7355", line="#164a38")
@@ -200,7 +211,7 @@ def cat():
     A.fill(A.oval(24, 31, 2, 1.4), "#d9605a"); A.line([(20, 33), (22, 35), (24, 33), (26, 35), (28, 33)], "#7a4a10")
     A.line([(4, 28), (11, 29)], "#7a4a10"); A.line([(37, 29), (44, 28)], "#7a4a10"); return A
 
-ALL = dict(card=card, plane=plane, doll=doll, folder=folder, coins=coins, frame=frame, letter=letter, book=book, paint=paint, gift=gift,
+ALL = dict(card=card, plane=plane, doll=doll, folder=folder, calendar=calendar, coins=coins, frame=frame, letter=letter, book=book, paint=paint, gift=gift,
            heart=heart, star=star, cloud=cloud, moon=moon, tulip=tulip, cat=cat)
 
 if __name__ == "__main__":

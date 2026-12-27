@@ -20,11 +20,21 @@ const tFlow = n=>{
   if(n > 1){ if(!flowChars().length) f.chars = [DB.characters[Math.min(ci, DB.characters.length-1)].id]; if(flowMissing(1)) f.type = "half"; }
   if(f.step !== n || n === 4) flowGo(n); else renderStage();
 };
+/* 還沒有任何委託時，先借一筆示範的來看手帳。教程結束就拿掉；中途關掉網頁的話，下次打開時 存檔.js 會拿掉 */
+const tDemo = ()=>{
+  if((DB.commissions || []).length) return;
+  const d = todayStr();
+  (DB.commissions = DB.commissions || []).push({ id:TOUR_DEMO, artist:"示範畫師", account:"@example", platform:"CREPE", content:"示範：半身圖", charIds:[], amount:"", currency:"P10K", artistUrl:"", itemUrl:"", orderDate:d, dueDate:"", eta:calAdd(d, 30), status:"進行中", reviewed:false, note:"", diary:{ text:"第一次委託，好緊張。", mood:"期待中", stick:[{ k:"heart", x:.8, y:.14 }] } });
+};
+const tCal = ()=>{ tOpen("cal"); calGo(todayStr()); };
+const tBook = ()=>{ tDemo(); recMode = "book"; recDraft = null; if(tab !== "orders" || winState === "min") goTab("orders"); else renderStage(); };
+const tSec = t=> tq(".book-2 .rec-sec").filter(n=> n.textContent.includes(t)).slice(0,1);
+let tourPop = null;
 const TOUR = [
-  { ch:"認識桌面", t:"嗨，我是帶路的小貓！", x:"我會帶你走一次：放角色、做委託、看注意事項。\n亮起來的地方可以照著按，也可以一直按右下角的按鈕，只看不做。", pre:tHome, at:()=>[] },
+  { ch:"認識桌面", t:"嗨，我是帶路的小貓！", x:"我會帶你走一次：放角色、做委託、用月曆和手帳、看注意事項。\n亮起來的地方可以照著按，也可以一直按右下角的按鈕，只看不做。", pre:tHome, at:()=>[] },
   { ch:"認識桌面", t:"這三個放你的東西", x:"「我的角色」放設定和圖片。「參考圖」收喜歡的姿勢和衣服。「換外觀」換成你喜歡的樣子。", pre:tHome, at:()=> tIcon("chars","pics","look") },
   { ch:"認識桌面", t:"這三個用來跟畫師說話", x:"「我要委託」一步步做出訊息。「構圖板」用小人擺姿勢。「訊息範本」有問價錢、請畫師修改、道謝的句子。", pre:tHome, at:()=> tIcon("flow","board","msg") },
-  { ch:"認識桌面", t:"這兩個幫你記", x:"「委託紀錄」放每一筆的內容、進度、成品。「記帳本」看這個月花多少。兩邊會自己同步。", pre:tHome, at:()=> tIcon("orders","ledger") },
+  { ch:"認識桌面", t:"這三個幫你記", x:"「委託紀錄」放每一筆的內容、進度、成品，也可以寫成手帳。「月曆」看節日、排什麼時候要委託誰。「記帳本」看這個月花多少。", pre:tHome, at:()=> tIcon("orders","cal","ledger") },
 
   { ch:"放角色", t:"打開「我的角色」", x:"按一下這個圖示。", pre:tHome, at:()=> tIcon("chars"), act:true },
   { ch:"放角色", t:"新增一個角色", x:"按「＋ 新增角色」。這個角色會真的留下來，之後可以繼續用。\n不想現在加，就按「跳過這步」，用範例看就好。", pre:()=> tChar("look", editing), at:()=> tqt(".rail button","新增角色"), act:true },
@@ -44,9 +54,19 @@ const TOUR = [
   { ch:"我要委託", t:"4 選感覺", x:"點標題打開每一類，再點想要的氣氛。沒有想要的，就到「自己加的」新增。往下還有背景、預算、日期，都可以不填。", pre:()=> tFlow(3), at:()=> tq(".flow-folds").slice(0,1), free:true },
   { ch:"我要委託", t:"5 擺姿勢", x:"小人已經放好了，直接拖就能換位置，弄錯就按「↶ 復原」。\n不想排，按右下角「交給畫師，不排」就好。", pre:()=> tFlow(4), at:()=> tq(".c2-stage"), free:true },
   { ch:"我要委託", t:"6 訊息做好了", x:"先選畫師用的語言，訊息會跟著換。", pre:()=> tFlow(5), at:()=> tq(".flow-msg .tpl-list").slice(0,1), free:true },
-  { ch:"我要委託", t:"複製，貼給畫師", x:"這一格是給畫師的，按「複製」就能貼過去。另一格是中文意思。\n想改字，直接在格子裡打就好。\n圖片要另外存、另外傳。", pre:()=> tFlow(5), at:()=> tq(".flow-msg .mini").filter(n=> n.textContent === "複製").slice(0,1) },
+  { ch:"我要委託", t:"複製，貼給畫師", x:"這一格是給畫師的，按「複製」就能貼過去。另一格是中文意思。\n想改字，直接在格子裡打就好。", pre:()=> tFlow(5), at:()=> tq(".flow-msg .mini").filter(n=> n.textContent === "複製").slice(0,1) },
+  { ch:"我要委託", t:"複製完，幫你檢查一次", x:"按了複製就會跳出這張清單：寫了哪些、還缺哪些、哪些圖要另外傳。點缺的那一項，就會跳過去補。不補也可以直接傳。", pre:()=>{ tFlow(5); tourPop = copyCheck(flowCheck()); }, at:()=> tq(".pop .dialog").slice(-1) },
   { ch:"我要委託", t:"把需求做成一張圖", x:"按「預覽委託需求」，選好要放的角色參考圖，就會和設定、構圖排在同一張。看過沒問題再存、再傳。", pre:()=> tFlow(5), at:()=> tq(".flow-pv") },
   { ch:"我要委託", t:"存成一筆紀錄", x:"真的要委託時按這裡，就會存到「委託紀錄」，記帳本也會一起有。現在是練習，先不用按。", pre:()=> tFlow(5), at:()=> tqt(".flow-foot button","委託紀錄") },
+
+  { ch:"月曆和手帳", t:"打開「月曆」", x:"按一下這個圖示。", pre:tHome, at:()=> tIcon("cal"), act:true },
+  { ch:"月曆和手帳", t:"每天都有節日", x:"兔女郎日、抱抱日、貓狗的日子、各種情人節都在這裡。右上角的選單可以只看一種。\n委託送出、進行中、預計送達、收到，也會自己出現在格子裡。", pre:tCal, at:()=> tq(".cal-bar") },
+  { ch:"月曆和手帳", t:"點節日，排一張賀圖", x:"先點日子，這裡就會列出那天的節日。點一個，就會排好「希望這天收到」，還會提醒你大概什麼時候要先去委託。", pre:tCal, at:()=> tq(".cal-fests") },
+  { ch:"月曆和手帳", t:"標記要委託誰", x:"記下哪天要找哪位畫師、畫什麼，也可以先貼連結。真的去委託了，按「變成委託紀錄」就好，不用重打。\n下面還能記每年的紀念日，例如相遇、推的生日。", pre:tCal, at:()=> tqt(".cal-add","標記要委託誰") },
+  { ch:"月曆和手帳", t:"委託可以寫成手帳", x:"在「委託紀錄」裡按「手帳」這一頁。", pre:()=>{ tDemo(); recMode = "list"; recDraft = null; if(tab !== "orders" || winState === "min") goTab("orders"); else renderStage(); }, at:()=> tqt(".mode","手帳"), act:true },
+  { ch:"月曆和手帳", t:"一筆委託，一頁手帳", x:"放成品、選心情、寫心得。按「✎ 裝飾」可以換紙、換膠帶、貼貼紙。", pre:tBook, at:()=> tq(".book-bar") },
+  { ch:"月曆和手帳", t:"存連結，下次更快", x:"貼上畫師和商品的網址，之後按「打開」就到。\n想再找同一位，按下面的「再委託一次」，畫師、連結、角色都會帶過去。", pre:tBook, at:()=> tq(".book-2 .rec-links") },
+  { ch:"月曆和手帳", t:"評價和時間軸", x:"評價直接打字就存好了。時間軸按「＋ 記一筆」，記下收到草稿、請畫師修改這些事。\n這裡和「委託單」是同一份，改一邊，另一邊也會變。", pre:tBook, at:()=>[...tSec("我寫的評價"), ...tSec("時間軸")] },
 
   { ch:"注意事項", t:"最重要的一件事", x:"你的東西只存在這個瀏覽器。清除瀏覽器資料、換手機或電腦，就會看不到。", pre:tHome, at:()=> tq("#local") },
   { ch:"注意事項", t:"記得匯出備份", x:"左下角「開始」裡有「匯出備份」，建議每週一次。換裝置時用「匯入備份」搬過去。", pre:()=>{ tHome(); renderStartMenu(); $("#startmenu").hidden = false; }, at:()=> tq("#startItems button").filter(n=> /匯出備份|匯入備份/.test(n.textContent)) },
@@ -71,6 +91,7 @@ function startTour(){
   let i = -1, raf = 0, last = "";
 
   const go = k=>{
+    if(tourPop){ tourPop(); tourPop = null; }
     i = Math.max(0, Math.min(TOUR.length-1, k)); const s = TOUR[i]; last = "";
     s.pre(); const t = s.at()[0]; if(t){ const low = innerWidth < 1024; t.style.scrollMarginTop = "110px"; t.scrollIntoView({ block:low ? "start" : "center", inline:"nearest" }); }      /* 手機把它捲到上面，下面才放得下說明 */
     const chs = [...new Set(TOUR.map(x=> x.ch))];
@@ -103,7 +124,8 @@ function startTour(){
   };
   const key = e=>{ if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); end(); } };
   const end = done=>{
-    cancelAnimationFrame(raf); document.removeEventListener("click", hit, true); document.removeEventListener("keydown", key, true); n.remove(); tourOff = null;
+    cancelAnimationFrame(raf); document.removeEventListener("click", hit, true); document.removeEventListener("keydown", key, true); n.remove(); tourOff = null; if(tourPop){ tourPop(); tourPop = null; }
+    DB.commissions = (DB.commissions || []).filter(x=> x.id !== TOUR_DEMO); if(recPick === TOUR_DEMO) recPick = ""; recMode = "list";
     const k = JSON.parse(keep); DB.flow = k.f; if(k.b) DB.boards = k.b; else delete DB.boards; DB.boardId = k.id; DB.settings.lang = k.lang; _c2sel = ""; undoForget(); catReset();
     editing = false; DB.settings.toured = true; saveDB(); tHome();
     if(done !== true) toast("之後可以從「開始 → 新手教程」再看");

@@ -46,14 +46,15 @@ function catSay(text, askIt){
   if(catOff) catOff();
   const n = el("div","cat-pop in-" + styleNow()), cat = el("button","cat-face"), box = el("div","cat-box"), p = el("p", null, text);
   cat.innerHTML = INTRO_CAT; cat.setAttribute("aria-label","請小貓回去"); n.setAttribute("role","status");
+  const x = el("button","cat-x","✕"); x.setAttribute("aria-label","關掉"); box.appendChild(x);
   box.appendChild(p); let t = 0;
   const close = ()=>{ clearTimeout(t); n.remove(); if(catOff === close) catOff = null; };
   const later = ms=>{ clearTimeout(t); t = setTimeout(close, ms); };
-  cat.onclick = close; catOff = close;
+  cat.onclick = x.onclick = close; catOff = close;
   if(askIt){
     const row = el("div","cat-row");
     [["要，我會省飯錢", CAT_YES], ["再想想", CAT_NO]].forEach(([w, list])=>{ const b = el("button","mini", w); b.onclick = ()=>{ p.textContent = catPick(list); row.remove(); later(3500); }; row.appendChild(b); });
     box.appendChild(row);
   }
-  n.appendChild(box); n.appendChild(cat); document.body.appendChild(n); later(askIt ? 15000 : 6000);
+  n.appendChild(box); n.appendChild(cat); document.body.appendChild(n); later(askIt ? 8000 : 6000);
 }

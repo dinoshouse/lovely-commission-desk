@@ -56,6 +56,7 @@ const ART = {
   doll:'<rect x="6" y="5" width="36" height="38" rx="4" fill="{w}"/><path d="M18 6v36M30 6v36M7 18h34M7 30h34" opacity=".28"/><circle cx="24" cy="14" r="5" fill="{1}"/><path d="M20 21h8l1 11h-10ZM20 32l-2 9M28 32l2 9M20 22l-7 7M28 22l7-7" fill="{2}"/>',
   folder:'<path d="M5 13q0-3 3-3h9l4 5h19q3 0 3 3v18q0 3-3 3H8q-3 0-3-3Z" fill="{2}"/><path d="M5 21h38" /><path d="M16 29h16"/>',
   coins:'<rect x="7" y="6" width="26" height="36" rx="3" fill="{w}"/><path d="M13 14h14M13 20h14M13 26h8"/><circle cx="33" cy="33" r="9.500" fill="{2}"/><circle cx="33" cy="33" r="5"/>',
+  calendar:'<rect x="6" y="9" width="36" height="33" rx="4" fill="{w}"/><path d="M6 19V13q0-4 4-4h28q4 0 4 4v6Z" fill="{1}"/><path d="M15 5v8M33 5v8"/><path d="M24 37c-6-4-7-7-5.500-9.500 1.500-2 4-1.500 5.500.500 1.500-2 4-2.500 5.500-.500C31 30 30 33 24 37Z" fill="{2}"/>',
   frame:'<rect x="5" y="8" width="38" height="32" rx="4" fill="{1}"/><rect x="10" y="13" width="28" height="22" rx="1.500" fill="{w}"/><circle cx="31" cy="19" r="2.600" fill="{2}"/><path d="M10 33l8-10 6 7 4-4 10 9H10Z" fill="{3}"/>',
   letter:'<path d="M9 6h20l8 8v28H9Z" fill="{w}"/><path d="M29 6v8h8M15 21h15M15 27h15M15 33h8"/><path d="M41 21 30 35l-4.500 2 1-5L37 18Z" fill="{2}"/>',
   book:'<path d="M9 8q0-3 3-3h27v33H12q-3 0-3 3Z" fill="{1}"/><path d="M9 41q0-3 3-3h27v5H12q-3 0-3-2Z" fill="{w}"/><path d="M20 17q0-4 4.500-4t4.500 4q0 3-4.500 5v3M24.500 30v.2"/>',
@@ -121,7 +122,7 @@ function welcome(){
   b.appendChild(localNote());
   b.appendChild(el("h3", null, "先挑一個喜歡的樣子")); b.appendChild(stylePicker(true));
   b.appendChild(el("div","hint","之後在「換外觀」隨時可以換，資料不會動。教程也可以從「開始」再看。"));
-  openPop("歡迎使用委託小桌面", b, [["先自己逛", false, null], ["跟小貓走一次（約 3 分鐘）", true, ()=> setTimeout(startTour, 0)]], ()=>{
+  openPop("歡迎使用委託小桌面", b, [["先自己逛", false, null], ["跟小貓走一次（約 4 分鐘）", true, ()=> setTimeout(startTour, 0)]], ()=>{
     DB.settings.welcomed = todayStr(); saveDB(); renderLocal();
     if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});      /* 請瀏覽器不要自動清掉 */
   });

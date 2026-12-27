@@ -9,6 +9,7 @@ const TABS=[
   {id:"flow",  icon:"plane",  zh:"我要委託"},
   {id:"board", icon:"doll",   zh:"構圖板"},
   {id:"orders",icon:"folder", zh:"委託紀錄"},
+  {id:"cal",   icon:"calendar",zh:"月曆"},
   {id:"ledger",icon:"coins",  zh:"記帳本"},
   {id:"pics",  icon:"frame",  zh:"參考圖"},
   {id:"msg",   icon:"letter", zh:"訊息範本"},
@@ -19,7 +20,8 @@ const TABS=[
 let tab="chars";
 
 /* 打開某個功能：換掉視窗裡的內容，視窗收著就叫出來 */
-function goTab(id){
+function goTab(id){ if(catOff) catOff();      /* 換到別的功能，小貓就先回去 */
+ 
   tab = id;
   if(!openApps.includes(id)) openApps.push(id);
   if(winState === "min") setWinState(winPref);
@@ -35,6 +37,7 @@ function vitrine(body){
 const BODIES = {
   chars:  ()=> charsBody(),
   orders: ()=> ordersBody(),
+  cal:    ()=> calBody(),
   ledger: ()=> ledgerBody(),
   pics:   ()=> galleryBody(),
   msg:    ()=> messageBody(),

@@ -265,7 +265,7 @@ function messageBody(){
 
   /* 右邊兩欄輸出 */
   const out = buildMessage();
-  outPanels(wrap, out, DB.msgOut = DB.msgOut || {}, tplId + "|" + lang().v);
+  outPanels(wrap, out, DB.msgOut = DB.msgOut || {}, tplId + "|" + lang().v, tplCheck);
   return wrap;
 }
 
@@ -275,8 +275,9 @@ function messageBody(){
 let _out = null;
 const outEdited = (store, key, side)=> ((store || {})[key] || {})[side];
 const outWords = (store, key, out)=>{ const w = s=>{ const e = outEdited(store, key, s); return e ? e.t : out[s]; }; return { to:w("to"), zh:w("zh") }; };
-function outPanels(host, out, store, key){
-  const l = lang(); _out = { out, store, key };
+/* check：回傳 { has:[名字], miss:[[名字, 去補的函式]], send:[要另外傳的東西], warn:[提醒] }，複製之後列給使用者看 */
+function outPanels(host, out, store, key, check){
+  const l = lang(); _out = { out, store, key, check };
   host.appendChild(outPanel(l.own, l.v === "tw" ? "給畫師的" : l.t + "，給畫師的", "to"));
   if(l.v !== "tw") host.appendChild(outPanel("中文", "意思對照", "zh"));
 }
@@ -305,9 +306,29 @@ function outPanel(title, sub, side){
     saveDB(); see();
   };
   back.onclick = ()=> ask("回到自動產生的","要換回自動產生的文字嗎？","你在這格打的字會不見。", ()=>{ const all = O.store[O.key]; if(all){ delete all[side]; if(!Object.keys(all).length) delete O.store[O.key]; } saveDB(); h._paint(); });
-  b.onclick = ()=> copyText(t.value, "已複製" + sub);
+  b.onclick = async()=>{ const done = await copyText(t.value, "已複製" + sub); if(done && side === "to" && O.check) copyCheck(O.check(), !!outEdited(O.store, O.key, side)); };
   h._paint(); requestAnimationFrame(see);
   return h;
+}
+
+/* 已經複製好了，這裡只是提醒，不會擋 */
+function copyCheck(c, edited){
+  const n = el("div","copy-chk"), sec = (t, cls)=>{ const s = el("div", cls); s.appendChild(el("b", null, t)); n.appendChild(s); return s; };
+  let close = ()=>{};
+  if(edited) n.appendChild(el("div","hint","你自己改過這段文字，下面是照左邊填的內容列的。"));
+  sec("這次複製了", "ck-has").appendChild(el("p", null, c.has.join("、") || "只有打招呼的句子"));
+  if(c.miss.length){ const s = sec("還沒寫到，點一下去補", "ck-miss"), r = el("div","ck-row"); c.miss.forEach(([t, go])=>{ const b = el("button","tpl", t); b.onclick = ()=>{ close(); go(); }; r.appendChild(b); }); s.appendChild(r); }
+  if(c.send.length){ const s = sec("文字不會帶圖片，記得另外傳", "ck-send"); c.send.forEach(t=> s.appendChild(el("p", null, t))); }
+  if(c.warn.length){ const s = sec("送出前看一下", "ck-warn"); c.warn.forEach(t=> s.appendChild(el("p", null, t))); }
+  if(!c.miss.length) n.appendChild(el("div","hint","該有的都寫了。"));
+  return close = openPop("已經複製好了", n, [[c.miss.length ? "沒關係，就這樣傳" : "知道了", true, null]]);
+}
+function tplCheck(){
+  const t = TEMPLATES.find(x=> x.id === tplId), f = msgData(), cfg = msgCfg(), c = DB.characters.find(x=> x.id === tplChar), o = { has:[], miss:[], send:[], warn:[] };
+  const jump = k=> ()=>{ const r = [...document.querySelectorAll(".mfield")].find(x=> x.firstChild.textContent === k), i = r && r.querySelector("input,textarea"); if(i){ i.scrollIntoView({ block:"center" }); i.focus(); } };
+  if(t.useChar){ if(c){ o.has.push(c.name + "的名字"); if(descOf(c, lang().v)) o.has.push(c.name + "的設定"); else o.miss.push([c.name + "的" + lang().t + "設定", ()=>{ ci = DB.characters.indexOf(c); goTab("chars"); }]); o.send.push("角色參考圖"); } else o.miss.push(["角色", ()=>{ const g = document.querySelector(".msg-form"); if(g) g.scrollTop = 0; }]); }
+  t.fields.forEach(x=>{ if(x.pose && !cfg.allowPoseExpression) return; if((f[x.k] || "").trim()) o.has.push(x.t); else if(x.k !== "extra") o.miss.push([x.t, jump(x.t)]); });
+  return o;
 }
 
 /* 只重畫輸出那兩欄，左邊的輸入框不動，游標才不會跳掉 */
