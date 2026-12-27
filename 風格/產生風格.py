@@ -61,7 +61,7 @@ def recolor(css, fn):
     return re.sub(r"\n\s*\n+", "\n", out)
 
 FN = {"少女": girl, "科技": tech, "簡約": plain}
-base = "\n".join(rd(f) for f in re.findall(r'<link rel="stylesheet" href="([^"]+)" class="base"', rd("index.html")))
+base = "\n".join(rd(f) for f in re.findall(r'<link rel="stylesheet" href="([^"]+)" class="base"', re.sub(r"\?v=\w+", "", rd("index.html"))))
 for name, fn in FN.items():
     open(os.path.join(ROOT, "樣式", "風格-%s.css" % name), "w", encoding="utf-8").write(
         "/* 這個檔是自動產生的，不要手改。改 風格/%s.css，再執行 python3 風格/產生風格.py */\n" % name + recolor(base, fn) + "\n/* ══ %s款自己的部分 ══ */\n" % name + rd("風格", "共用.css") + rd("風格", name + ".css"))

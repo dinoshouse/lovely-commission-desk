@@ -82,7 +82,7 @@ def embed_decor(text):
 
 scan_pics()
 
-src = read("index.html")
+src = re.sub(r'\?v=\w+"', '"', read("index.html"))
 
 import subprocess, sys
 subprocess.run([sys.executable, os.path.join(HERE, "風格", "產生風格.py")], check=True)      # 三款風格跟著基本款更新
@@ -135,3 +135,11 @@ out.append("</html>")
 dest = os.path.join(HERE, "線上版.html")
 io.open(dest, "w", encoding="utf-8").write((embed_decor("\n".join(out))) + "\n")
 print("產生完成：", dest, "(%.0f KB)" % (os.path.getsize(dest) / 1024))
+
+# index.html 裡每個檔案後面加上版本號（照內容算）。網站更新時，瀏覽器才不會拿舊程式配新網頁。
+import hashlib
+def stamp(m):
+    p = os.path.join(HERE, m.group(2))
+    return m.group(1) + m.group(2) + "?v=" + hashlib.sha1(io.open(p, "rb").read()).hexdigest()[:8] + '"'
+io.open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(
+    re.sub(r'((?:<script src|<link rel="stylesheet" href)=")([^":?]+)"', stamp, src))

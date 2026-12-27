@@ -599,20 +599,7 @@ async function c2Canvas(b){
 
 async function c2Export(b){
   const cv = await c2Canvas(b);
-  const name = (b.name || "畫布") + ".png";
-  cv.toBlob(async blob=>{
-    if(!blob){ toast("匯出失敗", true); return; }
-    const saver = await getSaver();
-    if(saver){
-      try{ await saver.save({ filename:name, data:blob }); toast("已儲存"); return; }
-      catch(err){ if(err && err.code === "declined"){ toast("沒有儲存"); return; } }
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click();
-    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    toast("已下載");
-  }, "image/png");
+  cv.toBlob(blob=>{ if(blob) saveFile(blob, (b.name || "畫布") + ".png"); else toast("匯出失敗", true); }, "image/png");
 }
 
 /* ── 掛到分頁上 ─────────────────────────────────── */

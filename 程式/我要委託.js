@@ -28,6 +28,32 @@ const FLOW_BG = [
   { v:"simple", w:W("간단한 배경","簡単な背景","simple background","简单背景","簡單背景") },
   { v:"scene",  w:W("전체 배경","しっかりした背景","detailed background","完整场景","完整場景") }
 ];
+/* 自己新增的氣氛、背景，存在 DB.flowOwn.mood / .bg：{ id, w:{ko,ja,en,cn,tw} }。
+   選起來時記的是 id；內建的氣氛記中文、背景記 v，舊存檔才讀得到 */
+const ownList = k=> (DB.flowOwn||{})[k] || [];
+const ownWord = o=>{ const r = {}; LANGS.forEach(l=>{ r[l.v] = o.w[l.v] || o.w.tw || LANGS.map(x=> o.w[x.v]).find(Boolean) || ""; }); return r; };
+const moodOf = k=>{ const o = ownList("mood").find(x=> x.id === k); return o ? ownWord(o) : FLOW_MOOD.find(m=> m.tw === k); };
+const bgOf = k=>{ const o = ownList("bg").find(x=> x.id === k); return o ? ownWord(o) : (FLOW_BG.find(b=> b.v === k)||{}).w; };
+/* 選了、但沒寫這個語言的，會先放中文，要提醒 */
+const ownMiss = ()=> ownList("mood").filter(o=> FL().mood.includes(o.id)).concat(ownList("bg").filter(o=> o.id === FL().bg)).filter(o=> !o.w[lang().v]).map(o=> "「" + ownWord(o).tw + "」還沒寫" + lang().t + "，先放中文");
+function editOwn(k, o){
+  const what = k === "mood" ? "氣氛" : "背景", box = el("div","blk-ed"), n = {};
+  [LANGS.find(l=> l.v === "tw"), ...LANGS.filter(l=> l.v !== "tw")].forEach(l=>{
+    const r = el("label","own-row"); r.appendChild(el("span", null, l.v === "tw" ? "中文" : l.t)); const i = n[l.v] = el("input"); i.type = "text"; i.value = o ? o.w[l.v] || "" : "";
+    i.placeholder = l.v === "tw" ? (k === "mood" ? "例如：安靜的" : "例如：海邊") : l === lang() ? "這次的畫師看這個" : "用不到可以空著"; r.appendChild(i); box.appendChild(r); });
+  box.appendChild(el("div","hint","不會自動翻譯。那個語言沒寫，就會先放中文並提醒你。"));
+  const btns = [["取消", false, null]];
+  if(o) btns.push(["刪除", false, ()=> ask("刪除" + what, "要刪掉「" + ownWord(o).tw + "」嗎？", "五種語言都會一起刪掉，無法復原。", ()=>{
+    const a = ownList(k); a.splice(a.indexOf(o), 1); const f = FL(); f.mood = f.mood.filter(x=> x !== o.id); if(f.bg === o.id) f.bg = ""; saveDB(); flowRedraw(); toast("已刪除"); })]);
+  btns.push(["存起來", true, ()=>{
+    const w = {}; LANGS.forEach(l=>{ const v = n[l.v].value.trim(); if(v) w[l.v] = v; });
+    if(!Object.keys(w).length) return toast("沒有寫內容，所以沒有存", true);
+    if(o) o.w = w; else { const x = { id:"own_" + Date.now().toString(36), w }, f = FL(); DB.flowOwn = DB.flowOwn || {}; (DB.flowOwn[k] = DB.flowOwn[k] || []).push(x); if(k === "mood") f.mood.push(x.id); else f.bg = x.id; }
+    saveDB(); flowRedraw(); toast(o ? "改好了" : "新增好了，已經選起來"); }]);
+  openPop((o ? "改" : "新增") + what, box, btns); n.tw.focus();
+}
+/* 重畫，但不要跳回最上面 */
+function flowRedraw(){ const m = document.querySelector(".flow-main"), y = m ? m.scrollTop : 0; renderStage(); const n = document.querySelector(".flow-main"); if(n) n.scrollTop = y; }
 const FLOW_CUR = [ {v:"KRW",t:"韓元"}, {v:"JPY",t:"日圓"}, {v:"USD",t:"美金"}, {v:"CNY",t:"人民幣"}, {v:"TWD",t:"台幣"} ];
 const CUR_W = {
   KRW:W("원","ウォン"," KRW","韩元","韓元"), JPY:W("엔","円"," JPY","日元","日圓"), USD:W("달러","ドル"," USD","美元","美金"),
@@ -72,6 +98,15 @@ function flowWear(c){
   const miss = l !== "tw" && !r[l]; if(miss) r[l] = r.tw;
   return { w:r, raw:miss };
 }
+/* 氣氛、背景、預算、日期。訊息和委託需求圖都用這一份 */
+function flowFacts(){
+  const f = FL(), o = [];
+  if(f.mood.length) o.push([W("분위기","雰囲気","Mood","氛围","氣氛"), listW(f.mood.map(moodOf).filter(Boolean))]);
+  const bg = bgOf(f.bg); if(bg) o.push([W("배경","背景","Background","背景","背景"), bg]);
+  if(Number(f.budget)){ const m = {}, u = CUR_W[f.cur || lang().cur]; LANGS.forEach(l=>{ m[l.v] = money(f.budget) + u[l.v]; }); o.push([W("예산","ご予算","Budget","预算","預算"), m]); }
+  if(f.due) o.push([DUE_W, f.due.replace(/-/g, "/")]);
+  return o;
+}
 function flowLines(){
   const f = FL(), t = flowType(), cs = flowChars(), raw = [];
   const o = [HELLO];
@@ -85,13 +120,11 @@ function flowLines(){
     LANGS.forEach(x=>{ lb[x.v] = lab[x.v] + (cs.length > 1 ? (x.v === "ko" || x.v === "en" ? " (" + c.name + ")" : "（" + c.name + "）") : ""); });
     o.push(pairW(lb, w.w));
   });
-  if(f.mood.length) o.push(pairW(W("분위기","雰囲気","Mood","氛围","氣氛"), listW(f.mood.map(k=> FLOW_MOOD.find(m=> m.tw === k)).filter(Boolean))));
-  const bg = FLOW_BG.find(b=> b.v === f.bg); if(bg) o.push(pairW(W("배경","背景","Background","背景","背景"), bg.w));
-  if(Number(f.budget)){ const m = {}, u = CUR_W[f.cur || lang().cur]; LANGS.forEach(l=>{ m[l.v] = money(f.budget) + u[l.v]; }); o.push(pairW(W("예산","ご予算","Budget","预算","預算"), m)); }
-  if(f.due) o.push(pairW(DUE_W, f.due.replace(/-/g, "/")));
+  flowFacts().forEach(([a,b])=> o.push(pairW(a, b))); raw.push(...ownMiss());
   o.push("", f.skipBoard || !flowBoardNow()
     ? W("구도와 포즈는 작가님께 맡길게요.","構図とポーズはお任せいたします。","I'll leave the composition and pose up to you.","构图和姿势交给老师决定。","構圖和姿勢交給畫師決定。")
     : W("첨부한 구도 이미지의 위치와 포즈를 참고해 주세요.","添付した構図の画像の位置とポーズを参考にしていただけますと幸いです。","Please refer to the attached layout image for the placement and pose.","请参考附上的构图图片里的位置和姿势。","請參考附上的構圖圖片裡的位置和姿勢。"));
+  if(f.sheet) o.push(W("캐릭터 참고 이미지와 신청 내용은 첨부한 이미지에 정리해 두었어요.","キャラクターの参考画像とご依頼内容は、添付の画像にまとめました。","I've put the character references and request details together in the attached image.","角色参考图和委托内容都整理在附上的图片里了。","角色參考圖和委託內容都整理在附上的圖片裡了。"));
   if(f.kind !== "dm"){
     o.push(...descLines(cs));
     cs.forEach(c=>{ if(!descOf(c, lang().v)) raw.push(c.name + "的" + lang().t + "設定還沒填，沒有放進訊息"); });
@@ -152,10 +185,13 @@ function flowCard(on, fill, name, desc, fn){
   if(desc) b.appendChild(el("small", null, desc));
   b.onclick = fn; return b;
 }
-function flowChips(host, list, isOn, fn){
-  const g = el("div","flow-chips");
+function flowChips(host, own, list, isOn, fn){
+  const g = el("div","flow-chips"), mine = ownList(own); list = list.concat(mine.map(o=> [o.id, ownWord(o).tw]));
   list.forEach(([v,t])=>{ const b = el("button","flow-chip" + (isOn(v) ? " on" : ""), t); b.setAttribute("aria-pressed", isOn(v) ? "true" : "false");
-    b.onclick = ()=>{ fn(v); saveDB(); const m = document.querySelector(".flow-main"), top = m ? m.scrollTop : 0; renderStage(); const n = document.querySelector(".flow-main"); if(n) n.scrollTop = top; }; g.appendChild(b); });
+    b.onclick = ()=>{ fn(v); saveDB(); flowRedraw(); }; const o = mine.find(x=> x.id === v);
+    if(!o){ g.appendChild(b); return; }
+    const s = el("span","flow-own"), e = el("button","mini","改"); e.setAttribute("aria-label","改「" + t + "」"); e.onclick = ()=> editOwn(own, o); s.appendChild(b); s.appendChild(e); g.appendChild(s); });
+  const add = el("button","flow-chip add","＋ 新增"); add.setAttribute("aria-label", own === "mood" ? "新增氣氛" : "新增背景"); add.onclick = ()=> editOwn(own, null); g.appendChild(add);
   host.appendChild(g);
 }
 
@@ -242,9 +278,9 @@ function flowS3(m, f){
   m.appendChild(el("div","hint","都可以不選。"));
   const sec = t=> m.appendChild(el("div","flow-name", t));
   sec("氣氛");
-  flowChips(m, FLOW_MOOD.map(x=> [x.tw, x.tw]), t=> f.mood.includes(t), t=>{ const i = f.mood.indexOf(t); if(i >= 0) f.mood.splice(i,1); else f.mood.push(t); });
+  flowChips(m, "mood", FLOW_MOOD.map(x=> [x.tw, x.tw]), t=> f.mood.includes(t), t=>{ const i = f.mood.indexOf(t); if(i >= 0) f.mood.splice(i,1); else f.mood.push(t); });
   sec("背景");
-  flowChips(m, FLOW_BG.map(x=> [x.v, x.w.tw]), t=> f.bg === t, t=>{ f.bg = f.bg === t ? "" : t; });
+  flowChips(m, "bg", FLOW_BG.map(x=> [x.v, x.w.tw]), t=> f.bg === t, t=>{ f.bg = f.bg === t ? "" : t; });
   const two = el("div","flow-two");
   const a = el("label"); a.appendChild(el("span","flow-name","預算"));
   const br = el("span","flow-money"); br.appendChild(inp(f.budget, v=>{ f.budget = v; f.cur = f.cur || lang().cur; }, { type:"number", placeholder:"可以不填" }));
@@ -261,6 +297,8 @@ function flowS4(m, f){
 }
 function flowS5(m, f){
   const g = el("div","msg flow-msg"), left = el("div","msg-form scroller");
+  const pv = el("button","solid flow-pv","預覽委託需求"); pv.onclick = ()=> openSheet("req"); left.appendChild(pv);
+  left.appendChild(el("div","hint","把角色參考圖、設定、構圖排成一張圖，看過再存、再傳。"));
   left.appendChild(el("div","eyebrow","畫師用哪種語言")); langPicker(left);
   left.appendChild(el("div","eyebrow","要寫哪一種"));
   const kinds = el("div","tpl-list");

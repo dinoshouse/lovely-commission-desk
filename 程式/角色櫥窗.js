@@ -236,6 +236,7 @@ function buildFolio(){
   const cp = el("button", null, "複製" + lang().t + "設定"); cp.className = "solid";
   cp.onclick = ()=> copyText(descOf(c, lang().v), "已複製「" + c.name + "」的" + lang().t + "設定");
   btns.appendChild(cp);
+  const sh = el("button", null, "↓ 角色卡"); sh.title = "做成一張圖，可以傳給畫師"; sh.onclick = ()=> openSheet("card", c); btns.appendChild(sh);
   const ed = el("button", null, editing ? "✓ 完成編輯" : "✎ 編輯");
   if(editing) ed.className = "solid";
   ed.onclick = ()=>{ editing = !editing; renderStage(); toast(editing ? "編輯中，欄位可以直接打字" : "已存檔"); };
@@ -638,8 +639,9 @@ let pendingRefChar = null;
 function addRefImage(file){
   const c = DB.characters.find(x=> x.id === pendingRefChar) || DB.characters[ci];
   shrinkImage(file, 1200, src=>{
-    (c.refs = c.refs || []).push({ name: file.name.replace(/\.[^.]+$/,""), src: src });
-    saveDB(); renderStage();
+    const r = { name: file.name.replace(/\.[^.]+$/,""), src: src };
+    (c.refs = c.refs || []).push(r);
+    saveDB(); if(sheetNow) sheetNow.added(c, r); else renderStage();
     toast("圖片已加入");
   });
 }

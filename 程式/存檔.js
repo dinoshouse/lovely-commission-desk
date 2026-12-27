@@ -131,6 +131,19 @@ async function getSaver(){
   return _saver;
 }
 function backedUp(){ DB.settings.lastBackup = todayStr(); saveDB(); renderLocal(); }
+/* 把做好的圖存到裝置。回傳有沒有存成功 */
+async function saveFile(blob, name){
+  const saver = await getSaver();
+  if(saver){
+    try{ await saver.save({ filename:name, data:blob }); toast("已儲存"); return true; }
+    catch(err){ if(err && err.code === "declined"){ toast("沒有儲存"); return false; } }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+  toast("已下載"); return true;
+}
 async function exportDB(){
   toast("正在整理備份…");
   const blob = await picBackup(DB);

@@ -5,7 +5,7 @@
    有些畫師明文禁止指定表情動作，右上角有開關可以一鍵拿掉那類句子。
    ============================================================ */
 
-/* 三段固定文字。 */
+/* 原本就有的三段固定文字。使用者改過的在 DB.msgEdit */
 const FIXED = {
   translate: W(
     "저는 대만 사람이라 한국어를 잘하지 못해서 번역기의 도움을 받아 작성하고 있어요. 혹시 표현이 어색하거나 실례되는 부분이 있다면 너그럽게 봐주시면 감사하겠습니다 🙏",
@@ -125,12 +125,9 @@ function descLines(chars){
 }
 /* 加上勾選的固定段落，排成「給畫師的」和「中文對照」兩份 */
 function finishMsg(lines, short){
-  const cfg = msgCfg(), l = lang().v;
+  const l = lang().v;
   if(!short){
-    const add = [];
-    if(cfg.apologyTranslate && l !== "tw") add.push(FIXED.translate);
-    if(cfg.apologyAI) add.push(FIXED.ai);
-    if(cfg.promiseUse) add.push(FIXED.use);
+    const add = fixedBlocks().filter(b=> b.on && (b.w[l]||"").trim()).map(b=> Object.assign({}, b.w, { tw:b.w.tw || b.w[l] }));
     add.forEach(x=> lines.splice(lines.length - 1, 0, "", x));
     if(add.length) lines.splice(lines.length - 1, 0, "");
   }
@@ -157,11 +154,56 @@ function buildMessage(){
   return finishMsg(t.build(msgData(), c, { pose:msgCfg().allowPoseExpression }), t.short);
 }
 function fixedToggles(after){
-  const cfg = msgCfg(), g = el("div","mtoggles");
-  if(lang().v !== "tw") g.appendChild(chk(cfg.apologyTranslate, "台灣人＋翻譯工具致歉", v=>{ cfg.apologyTranslate = v; after(); }));
-  g.appendChild(chk(cfg.apologyAI, "AI 參考圖致歉", v=>{ cfg.apologyAI = v; after(); }));
-  g.appendChild(chk(cfg.promiseUse, "不用於 AI 學習的使用承諾", v=>{ cfg.promiseUse = v; after(); }));
+  const g = el("div","mtoggles"), miss = el("div","hint");
+  const note = ()=>{ const m = fixedBlocks().filter(b=> b.on && !(b.w[lang().v]||"").trim()); miss.hidden = !m.length;
+    miss.textContent = m.length ? m.map(b=> "「" + b.name + "」").join("") + "還沒寫" + lang().t + "，沒有放進訊息。按「改」補上。" : ""; };
+  fixedBlocks().forEach(b=>{
+    const r = el("div","mt-row"); r.appendChild(chk(b.on, b.name, v=>{ b.set(v); note(); after(); }));
+    const e = el("button","mini mt-edit","改"); e.setAttribute("aria-label", "改「" + b.name + "」"); e.onclick = ()=> editBlock(b); r.appendChild(e); g.appendChild(r);
+  });
+  note(); g.appendChild(miss);
+  const add = el("button","mini mt-add","＋ 新增自己的段落"); add.onclick = ()=> editBlock(null); g.appendChild(add);
   return g;
+}
+
+/* ── 固定段落 ─────────────────────────────────────
+   原本就有的三段，可以改字，也能還原（改過的存在 DB.msgEdit）。
+   自己新增的存在 DB.msgBlocks：{ id, name, on, w:{ko,ja,en,cn,tw} }。每種語言各寫一份，不會自動翻譯。 */
+const FIXED_LIST = [["translate","apologyTranslate","台灣人＋翻譯工具致歉"], ["ai","apologyAI","AI 參考圖致歉"], ["use","promiseUse","不用於 AI 學習的使用承諾"]];
+function fixedBlocks(){
+  const cfg = msgCfg(), ed = DB.msgEdit || {};
+  return FIXED_LIST.filter(x=> x[0] !== "translate" || lang().v !== "tw")
+    .map(([k,c,name])=>({ base:k, name, on:cfg[c], w:Object.assign({}, FIXED[k], ed[k]), set:v=>{ cfg[c] = v; } }))
+    .concat((DB.msgBlocks||[]).map(b=>({ own:b, name:b.name || "沒有名字", on:b.on, w:b.w, set:v=>{ b.on = v; } })));
+}
+function editBlock(b){
+  const w = Object.assign({}, b ? b.w : {}), box = el("div","blk-ed"); let l = lang().v, name = b ? b.name : "";
+  const nm = el("input"); nm.type = "text"; nm.value = name; nm.placeholder = "給自己看的，例如：可以慢慢畫"; nm.setAttribute("aria-label","段落名稱");
+  if(!b || b.own){ box.appendChild(el("div","eyebrow","段落名稱")); box.appendChild(nm); }
+  const part = el("div","blk-ed"); box.appendChild(part);
+  const area = (k, ph)=>{ const t = el("textarea"); t.rows = 4; t.value = w[k] || ""; t.placeholder = ph; t.setAttribute("aria-label", LANGS.find(x=> x.v === k).t); t.oninput = ()=>{ w[k] = t.value; }; return t; };
+  const draw = ()=>{
+    part.textContent = ""; const g = el("div","tpl-list");
+    LANGS.forEach(x=>{ const c = el("button","tpl" + (x.v === l ? " on" : ""), x.t + ((w[x.v]||"").trim() ? " ✓" : "")); c.setAttribute("aria-pressed", x.v === l ? "true" : "false"); c.onclick = ()=>{ l = x.v; draw(); }; g.appendChild(c); });
+    part.appendChild(el("div","eyebrow","給畫師看的，每種語言各寫一份")); part.appendChild(g);
+    part.appendChild(area(l, "用" + LANGS.find(x=> x.v === l).t + "寫，會原樣放進訊息"));
+    if(l !== "tw"){ part.appendChild(el("div","eyebrow","中文意思，給自己看")); part.appendChild(area("tw", "可以空著")); }
+    part.appendChild(el("div","hint","不會自動翻譯，外文請先用翻譯工具。打勾的語言已經寫好了。"));
+  };
+  draw();
+  const again = t=>{ const m = document.querySelector(".msg-form"), y = m ? m.scrollTop : 0; saveDB(); renderStage(); const n = document.querySelector(".msg-form"); if(n) n.scrollTop = y; if(t) toast(t); };
+  const btns = [["取消", false, null]];
+  if(b && b.own) btns.push(["刪除", false, ()=> ask("刪除段落", "要刪掉「" + b.name + "」嗎？", "五種語言都會一起刪掉，無法復原。", ()=>{ DB.msgBlocks.splice(DB.msgBlocks.indexOf(b.own), 1); again("已刪除"); })]);
+  if(b && b.base && (DB.msgEdit||{})[b.base]) btns.push(["還原原本的", false, ()=>{ delete DB.msgEdit[b.base]; again("已還原"); }]);
+  btns.push(["存起來", true, ()=>{
+    LANGS.forEach(x=>{ w[x.v] = (w[x.v]||"").trim(); });
+    if(b && b.base){ const d = {}; LANGS.forEach(x=>{ if(w[x.v] !== FIXED[b.base][x.v]) d[x.v] = w[x.v]; }); DB.msgEdit = DB.msgEdit || {}; if(Object.keys(d).length) DB.msgEdit[b.base] = d; else delete DB.msgEdit[b.base]; return again("改好了"); }
+    if(!LANGS.some(x=> w[x.v])) return toast("沒有寫內容，所以沒有存", true);
+    const o = { name:nm.value.trim() || (w.tw || w[l]).slice(0,12), w };
+    if(b) Object.assign(b.own, o); else (DB.msgBlocks = DB.msgBlocks || []).push(Object.assign({ id:"b" + Date.now().toString(36), on:true }, o));
+    again(b ? "改好了" : "新增好了");
+  }]);
+  openPop(b ? "改「" + b.name + "」" : "新增自己的段落", box, btns); (b && b.base ? part.querySelector("textarea") : nm).focus();
 }
 
 function messageBody(){
@@ -216,7 +258,7 @@ function messageBody(){
   toggles.appendChild(chk(cfg.allowPoseExpression, "允許指定表情／動作",
     v=>{ cfg.allowPoseExpression = v; renderStage(); }));
   left.appendChild(toggles);
-  if(t.short) left.appendChild(el("div","hint","公開評價要短，不會加上面那三段。"));
+  if(t.short) left.appendChild(el("div","hint","公開評價要短，不會加固定段落。"));
   wrap.appendChild(left);
   wrap.appendChild(splitter("msg", { def:Math.min(270, Math.round(innerWidth*.32)), min:200, max:520 }));
 
