@@ -38,8 +38,8 @@ function bookBody(){
   /* 左頁：日期、圖片 */
   const dt = el("div","pg-date"); if(when){ dt.appendChild(el("b", null, +when.slice(5,7) + "." + +when.slice(8))); dt.appendChild(el("span", null, when.slice(0,4) + "　星期" + CAL_WEEK[calDate(when).getDay()])); const f = daysOf(when)[0]; if(f) dt.appendChild(el("em", null, f.t)); }
   L.appendChild(dt);
-  const works = recWorks(r), pics = works.concat(d.pics || []), ph = el("div","pg-pics n" + Math.min(3, pics.length));
-  pics.slice(0,3).forEach((x,k)=>{ const c = el("button","photo t-" + D.tape), im = el("img"); im.src = x.src; im.alt = x.name || "圖片"; c.appendChild(im); c.appendChild(el("span", null, k < works.length ? "成品" + (x.artist ? "　" + x.artist : "") : "參考圖")); c.onclick = ()=> showArt(pics.map(q=>({ name:q.name || "圖片", src:q.src })), k, null); ph.appendChild(c); });
+  const works = recWorks(r), pics = works, ph = el("div","pg-pics n" + Math.min(3, pics.length));
+  pics.slice(0,3).forEach((x,k)=>{ const c = el("button","photo t-" + D.tape), im = el("img"); im.src = x.src; im.alt = x.name || "圖片"; c.appendChild(im); c.appendChild(el("span", null, "成品" + (x.artist ? "　" + x.artist : ""))); c.onclick = ()=> showArt(pics.map(q=>({ name:q.name || "圖片", src:q.src })), k, null); ph.appendChild(c); });
   if(!pics.length){ const c = el("button","photo none t-" + D.tape,"＋ 放成品"); c.onclick = ()=>{ finTo = r.id; $("#finFile").click(); }; ph.appendChild(c); }
   L.appendChild(ph); if(pics.length > 3) L.appendChild(el("div","pg-more","還有 " + (pics.length-3) + " 張，在委託單裡"));
   /* 右頁：標題、小資訊、日記 */
