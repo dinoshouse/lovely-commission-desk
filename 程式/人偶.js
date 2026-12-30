@@ -386,6 +386,7 @@ function dollApply(root, f, on){
     if(par) par.add(root);
     u.poseKey = pk;
   }
+  faceApply(root, f);
   const s = u.unit * (f.scale || 1);
   root.scale.set(f.flip ? -s : s, s, s);
   root.position.set(f.x || 0, f.y || 0, f.z || 0);
@@ -593,6 +594,8 @@ function dollPanel(P, f, draw, redo, wrapType, part){
 
   }
   if(main){
+  sec("表情" + (faceOf(f.face) ? "：" + faceOf(f.face).w.tw : ""));
+  P.appendChild(facePick(f, redo));
   sec("姿勢");
   const pg = chips(), cur = JSON.stringify(f.pose);
   dollPoses(f).forEach(s=> chip(pg, s.n, JSON.stringify(dollPose(s.n, f.type)) === cur,

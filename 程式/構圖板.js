@@ -566,6 +566,8 @@ function c2PutFigure(b, c){
   /* 第二個人進來時，把站正中間的第一個往旁邊讓，才不會疊在一起 */
   if(figs.length === 1 && !figs[0].x) figs[0].x = -gap;
   const f = dollNew(b, c, gap);
+  /* 第三個人放中間後面，不然會跟讓開的第一個人疊在一起 */
+  if(figs.some(o=> Math.abs((o.x||0) - f.x) < .05)){ f.x = 0; f.z = -.4; }
   b.figures.push(f);
   return f;
 }
@@ -640,7 +642,7 @@ async function c2Canvas(b){
 
 async function c2Export(b){
   const cv = await c2Canvas(b);
-  cv.toBlob(blob=>{ if(blob) saveFile(blob, (b.name || "畫布") + ".png"); else toast("匯出失敗", true); }, "image/png");
+  cv.toBlob(blob=>{ if(blob) saveFile(blob, whoFile(b.name || "畫布") + ".png"); else toast("匯出失敗", true); }, "image/png");
 }
 
 /* ── 掛到分頁上 ─────────────────────────────────── */

@@ -222,6 +222,7 @@ function flowWear(c){
 function flowFacts(){
   const f = FL(), o = [];
   if(f.mood.length) o.push([W("분위기","雰囲気","Mood","氛围","氣氛"), listW(f.mood.map(moodOf).filter(Boolean))]);
+  const fb = !f.skipBoard && flowBoardNow(), ff = fb && faceFact(fb, flowChars()); if(ff) o.push(ff);
   const bg = bgOf(f.bg); if(bg) o.push([W("배경","背景","Background","背景","背景"), bg]);
   if(Number(f.budget)){ const m = {}, u = CUR_W[f.cur || lang().cur]; LANGS.forEach(l=>{ m[l.v] = money(f.budget) + u[l.v]; }); o.push([W("예산","ご予算","Budget","预算","預算"), m]); }
   if(f.due) o.push([DUE_W, f.due.replace(/-/g, "/")]);
@@ -232,12 +233,12 @@ function flowLines(){
   const o = [HELLO];
   o.push(f.kind === "dm" ? TEMPLATES.find(x=> x.id === "ask").build({}, null, {})[1] : TEMPLATES[0].build({}, null, {})[1], "");
   o.push(pairW(TYPE_W, t.w));
-  o.push(pairW(CHAR_W, listW(cs.map(c=> c.name))));
+  o.push(...whoLine(cs));
   cs.forEach(c=>{
     const w = flowWear(c); if(!w) return;
     if(w.raw) raw.push(c.name + "的服裝");
-    const lab = W("의상","衣装","Outfit","服装","服裝"), lb = {};
-    LANGS.forEach(x=>{ lb[x.v] = lab[x.v] + (cs.length > 1 ? (x.v === "ko" || x.v === "en" ? " (" + c.name + ")" : "（" + c.name + "）") : ""); });
+    const who = whoW(c, cs), lab = W("의상","衣装","Outfit","服装","服裝"), lb = {};
+    LANGS.forEach(x=>{ lb[x.v] = lab[x.v] + (cs.length > 1 ? (x.v === "ko" || x.v === "en" ? " (" + who[x.v] + ")" : "（" + who[x.v] + "）") : ""); });
     o.push(pairW(lb, w.w));
   });
   flowFacts().forEach(([a,b])=> o.push(pairW(a, b))); raw.push(...ownMiss());
@@ -433,7 +434,7 @@ function flowS5(m, f){
   const g = el("div","msg flow-msg"), left = el("div","msg-form scroller");
   const pv = el("button","solid flow-pv","預覽委託需求"); pv.onclick = ()=> openSheet("req"); left.appendChild(pv);
   left.appendChild(el("div","hint","把角色參考圖、設定、構圖排成一張圖，看過再存、再傳。"));
-  left.appendChild(el("div","eyebrow","畫師用哪種語言")); langPicker(left);
+  left.appendChild(el("div","eyebrow","畫師用哪種語言")); langPicker(left); left.appendChild(whoToggle(renderStage));
   left.appendChild(el("div","eyebrow","要寫哪一種"));
   const kinds = el("div","tpl-list");
   [["apply","委託申請"],["dm","先問檔期和價錢"]].forEach(([v,t])=>{

@@ -1362,6 +1362,7 @@ input:not([type=range]):not([type=checkbox]):not([type=color]), textarea, select
 #mainwin#mainwin .stage .swatch .hx.hx:hover{ text-decoration:underline }
 .pop{ z-index:95 } .pop .dialog{ max-width:352px; max-height:100%; overflow:auto }
 .pop-text{ width:100%; font-size:15px; margin-bottom:12px }
+.faces{ display:flex; flex-wrap:wrap; gap:4px } #mainwin#mainwin .faces button, #mainwin#mainwin .faces button:hover{ width:36px; height:38px; min-width:0; min-height:0; padding:2px; font-size:12px; color:#4f3040; background:#fff; border:1px solid #c2cfe2; box-shadow:none } #mainwin#mainwin .faces button.on{ border-color:#1455c8; box-shadow:0 0 0 1px #1455c8; background:#e6effc } .faces svg{ display:block; width:100%; height:100%; pointer-events:none }
 .cp{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; font-size:12.5px }
 .cp-name, .cp-row{ display:flex; align-items:center; gap:8px } .cp-name span, .cp-row > span{ flex:0 0 38px; color:var(--ink-2); margin:0 } .cp-name input{ flex:1; min-width:0; font-size:13px }
 .cp-sv{ position:relative; height:132px; touch-action:none; cursor:crosshair; box-shadow:0 0 0 1px #53709c }
@@ -2693,6 +2694,7 @@ input:not([type=range]):not([type=checkbox]):not([type=color]), textarea, select
 #mainwin#mainwin .stage .swatch .hx.hx:hover{ text-decoration:underline }
 .pop{ z-index:95 } .pop .dialog{ max-width:352px; max-height:100%; overflow:auto }
 .pop-text{ width:100%; font-size:15px; margin-bottom:12px }
+.faces{ display:flex; flex-wrap:wrap; gap:4px } #mainwin#mainwin .faces button, #mainwin#mainwin .faces button:hover{ width:36px; height:38px; min-width:0; min-height:0; padding:2px; font-size:12px; color:#4f3040; background:#ffffff; border:1px solid #f7b7c9; box-shadow:none } #mainwin#mainwin .faces button.on{ border-color:#cf305d; box-shadow:0 0 0 1px #cf305d; background:#fdeff3 } .faces svg{ display:block; width:100%; height:100%; pointer-events:none }
 .cp{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; font-size:12.5px }
 .cp-name, .cp-row{ display:flex; align-items:center; gap:8px } .cp-name span, .cp-row > span{ flex:0 0 38px; color:var(--ink-2); margin:0 } .cp-name input{ flex:1; min-width:0; font-size:13px }
 .cp-sv{ position:relative; height:132px; touch-action:none; cursor:crosshair; box-shadow:0 0 0 1px #53709c }
@@ -3941,6 +3943,7 @@ input:not([type=range]):not([type=checkbox]):not([type=color]), textarea, select
 #mainwin#mainwin .stage .swatch .hx.hx:hover{ text-decoration:underline }
 .pop{ z-index:95 } .pop .dialog{ max-width:352px; max-height:100%; overflow:auto }
 .pop-text{ width:100%; font-size:15px; margin-bottom:12px }
+.faces{ display:flex; flex-wrap:wrap; gap:4px } #mainwin#mainwin .faces button, #mainwin#mainwin .faces button:hover{ width:36px; height:38px; min-width:0; min-height:0; padding:2px; font-size:12px; color:#b28a9f; background:#11181f; border:1px solid #25424c; box-shadow:none } #mainwin#mainwin .faces button.on{ border-color:#5ad8cc; box-shadow:0 0 0 1px #5ad8cc; background:#1a2e35 } .faces svg{ display:block; width:100%; height:100%; pointer-events:none }
 .cp{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; font-size:12.5px }
 .cp-name, .cp-row{ display:flex; align-items:center; gap:8px } .cp-name span, .cp-row > span{ flex:0 0 38px; color:var(--ink-2); margin:0 } .cp-name input{ flex:1; min-width:0; font-size:13px }
 .cp-sv{ position:relative; height:132px; touch-action:none; cursor:crosshair; box-shadow:0 0 0 1px #53709c }
@@ -5188,6 +5191,7 @@ input:not([type=range]):not([type=checkbox]):not([type=color]), textarea, select
 #mainwin#mainwin .stage .swatch .hx.hx:hover{ text-decoration:underline }
 .pop{ z-index:95 } .pop .dialog{ max-width:352px; max-height:100%; overflow:auto }
 .pop-text{ width:100%; font-size:15px; margin-bottom:12px }
+.faces{ display:flex; flex-wrap:wrap; gap:4px } #mainwin#mainwin .faces button, #mainwin#mainwin .faces button:hover{ width:36px; height:38px; min-width:0; min-height:0; padding:2px; font-size:12px; color:#4a3540; background:#ffffff; border:1px solid #dbd9d3; box-shadow:none } #mainwin#mainwin .faces button.on{ border-color:#2d2c2a; box-shadow:0 0 0 1px #2d2c2a; background:#f7f6f5 } .faces svg{ display:block; width:100%; height:100%; pointer-events:none }
 .cp{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; font-size:12.5px }
 .cp-name, .cp-row{ display:flex; align-items:center; gap:8px } .cp-name span, .cp-row > span{ flex:0 0 38px; color:var(--ink-2); margin:0 } .cp-name input{ flex:1; min-width:0; font-size:13px }
 .cp-sv{ position:relative; height:132px; touch-action:none; cursor:crosshair; box-shadow:0 0 0 1px #53709c }
@@ -9420,14 +9424,16 @@ const MQ = (function(){
       }
       return p;
   }
+  /* 臉上某一點有多凸。十字線和表情都靠它貼著臉 */
+  function surf(y, z){
+    const y0 = HEAD[0][0], y1 = HEAD[HEAD.length-1][0];
+    const [f,,wd,c] = smooth(HEAD, y), e = Math.min(1, Math.min(y-y0, y1-y)/((y1-y0)*.12));
+    const k = Math.sqrt(Math.max(0, 1-(1-e)*(1-e))), q = Math.max(0, k*k - Math.pow(z/wd,2));
+    return facial([c + f*Math.sqrt(q), y, z])[0];
+  }
   /* 臉上的十字線：讓人一眼看出頭朝哪邊、有沒有抬頭 */
   function faceLine(head, pts, w, mt){
-    const pos = [], idx = [], y0 = HEAD[0][0], y1 = HEAD[HEAD.length-1][0];
-    const surf = (y,z)=>{
-      const [f,,wd,c] = smooth(HEAD, y), e = Math.min(1, Math.min(y-y0, y1-y)/((y1-y0)*.12));
-      const k = Math.sqrt(Math.max(0, 1-(1-e)*(1-e))), q = Math.max(0, k*k - Math.pow(z/wd,2));
-      return facial([c + f*Math.sqrt(q), y, z])[0];
-    };
+    const pos = [], idx = [];
     pts.forEach(([y,z],i)=>{
       const n = pts[Math.min(i+1,pts.length-1)], q = pts[Math.max(i-1,0)], L = Math.hypot(n[0]-q[0], n[1]-q[1]);
       const ay = -(n[1]-q[1])/L*w, az = (n[0]-q[0])/L*w, x = surf(y,z) + .05;
@@ -9499,7 +9505,7 @@ const MQ = (function(){
       });
     }
   }
-  return { THREE:T, Male:class extends Doll{ constructor(){ super("m"); } },
+  return { THREE:T, faceAt:surf, Male:class extends Doll{ constructor(){ super("m"); } },
            Female:class extends Doll{ constructor(){ super("f"); } },
            Child:class extends Doll{ constructor(){ super("q"); } } };
 })();
@@ -10493,6 +10499,134 @@ function openColor(s, opts){
   openPop(opts.add ? "加一個顏色" : "選顏色", box, btns);
 }
 
+/* ===== 程式/小人表情.js ===== */
+/* ============================================================
+   小人的表情
+   每個表情都是用程式畫的簡單線條：眼睛、眉毛、嘴巴、腮紅各選一種拼起來。
+   同一份圖形拿來做兩件事：貼在小人頭上（faceApply）、畫成按鈕上的小圖（faceIcon）。
+   座標：x 往畫面右邊、y 往上，單位和 小人身體.js 一樣。
+   存檔只存代號（figure.face），沒選就是原本的樣子。
+   ============================================================ */
+const FACES = [
+  { v:"smile",  w:W("미소","微笑み","Gentle smile","微笑","微笑"),                e:"dot",   m:"smile", c:1 },
+  { v:"laugh",  w:W("활짝 웃는 얼굴","満面の笑み","Big laugh","大笑","大笑"),        e:"happy", m:"open",  c:1 },
+  { v:"soft",   w:W("눈을 감고 편안하게","目を閉じて穏やかに","Eyes closed, peaceful","闭眼安心","閉眼安心"), e:"shut", m:"smile", c:1 },
+  { v:"shy",    w:W("수줍은 표정","照れ顔","Shy","害羞","害羞"),                    e:"dot",   b:"sad",   m:"wave",  c:2 },
+  { v:"panic",  w:W("당황한 표정","慌てた顔","Flustered","慌张","慌張"),             e:"tight", b:"sad",   m:"wave",  c:2, x:"sweat" },
+  { v:"love",   w:W("하트 눈","目がハート","Heart eyes","爱心眼","愛心眼"),           e:"heart", m:"open",  c:1 },
+  { v:"kiss",   w:W("뽀뽀하는 입","キス顔","Kissy face","亲亲","親親"),              e:"shut",  m:"kiss",  c:2 },
+  { v:"wink",   w:W("윙크","ウインク","Wink","眨眼","眨眼"),                       e:"wink",  m:"smile", c:1 },
+  { v:"tongue", w:W("메롱","あっかんべー","Tongue out","吐舌头","吐舌頭"),            e:"wink",  m:"tongue", c:1 },
+  { v:"smug",   w:W("의기양양한 미소","得意げな笑み","Smug grin","得意","得意"),      e:"half",  b:"up",    m:"smirk" },
+  { v:"blank",  w:W("무표정","無表情","Expressionless","面无表情","面無表情"),        e:"half",  m:"flat" },
+  { v:"pout",   w:W("삐진 표정","すねた顔","Pouting","闹别扭","鬧彆扭"),             e:"half",  b:"mad",   m:"frown", c:2 },
+  { v:"angry",  w:W("화난 표정","怒った顔","Angry","生气","生氣"),                  e:"dot",   b:"mad",   m:"frown", x:"vein" },
+  { v:"wow",    w:W("놀란 표정","驚いた顔","Surprised","惊讶","驚訝"),              e:"wide",  b:"up",    m:"o" },
+  { v:"sad",    w:W("슬픈 표정","悲しい顔","Sad","难过","難過"),                    e:"dot",   b:"sad",   m:"frown", x:"drop" },
+  { v:"cry",    w:W("엉엉 우는 표정","大泣き","Crying hard","大哭","大哭"),          e:"tight", b:"sad",   m:"wail",  x:"stream" },
+  { v:"sleep",  w:W("졸린 표정","眠そうな顔","Sleepy","想睡","想睡"),               e:"shut",  m:"o",     c:1 }
+];
+const faceOf = v=> FACES.find(x=> x.v === v);
+/* 五官的位置。一般身材的臉窄一點，Q 版的眼睛大 */
+const FACE_AT = {
+  a:{ ex:1.4, ey:2.95, er:.44, eh:.72, by:4.35, my:.5,  m:.95, cx:2.15, cy:1.6, w:.11, top:5.6 },
+  q:{ ex:2.7, ey:5,    er:.8,  eh:1.2, by:7,    my:3.3, m:1.6, cx:4.1,  cy:3.3, w:.17, top:8.6 }
+};
+const FACE_C = { ink:"#4f3040", blush:"#f0809c", mouth:"#b8405e", tongue:"#f58ba2", white:"#ffffff", heart:"#e8386d", tear:"#5fb2ec" };
+
+/* 拼成一串圖形：{p:點, c:顏色, w:線寬} 是線，沒有 w 的是塗滿 */
+function faceParts(F, L){
+  const o = [], N = 18, C = FACE_C, line = (p, c, w)=> o.push({ p:p, c:c || C.ink, w:w || L.w });
+  const fill = (p, c)=> o.push({ p:p, c:c }), oval = (x,y,a,b)=> Array.from({ length:28 }, (_,i)=> [x + Math.cos(i/14*Math.PI)*a, y + Math.sin(i/14*Math.PI)*b]);
+  const curve = (x,y,a,h)=> Array.from({ length:N+1 }, (_,i)=>{ const t = i/N*2-1; return [x + t*a, y + h*(1-t*t)]; });   /* h 正的往上拱 */
+  const seg = (a,b)=> Array.from({ length:9 }, (_,i)=> [a[0]+(b[0]-a[0])*i/8, a[1]+(b[1]-a[1])*i/8]);
+  [-1,1].forEach(s=>{
+    const x = s*L.ex, y = L.ey, a = L.er, b = L.eh, e = F.e === "wink" ? (s < 0 ? "dot" : "happy") : F.e;
+    if(F.c){ fill(oval(s*L.cx, L.cy, a*1.15, a*.62), C.blush); if(F.c > 1) [-.45,0,.45].forEach(d=> line(seg([s*L.cx+(d-.14)*a, L.cy-a*.42], [s*L.cx+(d+.14)*a, L.cy+a*.42]), "#c9486b", L.w*.6)); }
+    if(e === "dot"){ fill(oval(x,y,a,b), C.ink); fill(oval(x+a*.25, y+b*.4, a*.34, b*.28), C.white); }
+    if(e === "wide"){ fill(oval(x,y,a*1.3,b*1.12), C.ink); fill(oval(x,y,a*1.3-L.w,b*1.12-L.w), C.white); fill(oval(x,y,a*.45,b*.42), C.ink); }
+    if(e === "happy") line(curve(x, y-b*.35, a*1.35, b*.85), 0, L.w*1.35);
+    if(e === "shut")  line(curve(x, y+b*.1, a*1.35, -b*.6), 0, L.w*1.35);
+    if(e === "tight"){ line(seg([x+s*a*1.1, y+b*.65], [x-s*a*.9, y]), 0, L.w*1.25); line(seg([x-s*a*.9, y], [x+s*a*1.1, y-b*.65]), 0, L.w*1.25); }
+    if(e === "half"){ fill(oval(x,y,a,b).filter(p=> p[1] <= y+b*.12), C.ink); line(seg([x-a*1.3, y+b*.15], [x+a*1.3, y+b*.15]), 0, L.w*1.3); }
+    if(e === "heart") fill(Array.from({ length:36 }, (_,i)=>{ const t = i/18*Math.PI; return [x + 16*Math.pow(Math.sin(t),3)/16*a*1.45, y + (13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16*a*1.45]; }), C.heart);
+    const k = { mad:[-.42,.3], sad:[.35,-.32], up:[.35,.2] }[F.b];
+    if(k) line(F.b === "up" ? curve(x, L.by, a*1.25, b*.4) : seg([x-s*a*1.25, L.by+k[0]*b], [x+s*a*1.3, L.by+k[1]*b]), 0, L.w*1.15);
+    if(F.x === "stream") fill([[x-a*.5,y-b*.45],[x+a*.5,y-b*.45],[x+a*.62,L.my-.1*L.m],[x-a*.62,L.my-.1*L.m]].flatMap((p,i,l)=> seg(p, l[(i+1)%4]).slice(0,8)), C.tear);
+  });
+  const y = L.my, m = L.m;
+  const bowl = (y0, a, h)=>[...seg([-a,y0],[a,y0]), ...curve(0, y0, a, -h).reverse().slice(1,-1)];
+  if(F.m === "smile") line(curve(0, y+.12*m, .62*m, -.36*m));
+  if(F.m === "flat")  line(seg([-.5*m,y],[.5*m,y]));
+  if(F.m === "frown") line(curve(0, y-.2*m, .55*m, .36*m));
+  if(F.m === "smirk") line(Array.from({ length:N+1 }, (_,i)=>{ const t = i/N; return [(-.6+1.3*t)*m, y - .12*m - Math.sin(t*Math.PI*.8)*.14*m + t*t*.5*m]; }));
+  if(F.m === "wave")  line(Array.from({ length:N*2+1 }, (_,i)=>{ const t = i/N/2; return [(-.7+1.4*t)*m, y + Math.sin(t*Math.PI*4)*.13*m]; }));
+  if(F.m === "o"){ fill(oval(0, y-.05*m, .26*m, .36*m), C.ink); fill(oval(0, y-.05*m, .26*m-L.w*.7, .36*m-L.w*.7), C.mouth); }
+  if(F.m === "kiss"){ line(curve(0,0,.2*m,.24*m).map(([u,v])=> [v, y+.2*m+u])); line(curve(0,0,.2*m,.24*m).map(([u,v])=> [v, y-.2*m+u])); }
+  if(F.m === "open"){ fill(bowl(y+.3*m, .78*m, .95*m), C.ink); fill(bowl(y+.3*m-L.w*.7, .78*m-L.w*1.1, .95*m-L.w*1.5), C.mouth); fill(oval(0, y-.3*m, .32*m, .17*m), C.tongue); }
+  if(F.m === "wail"){ const f = p=> p.map(q=> [q[0], 2*y-.1*m-q[1]]); fill(f(bowl(y+.35*m, .72*m, .95*m)), C.ink); fill(f(bowl(y+.35*m-L.w*.7, .72*m-L.w*1.1, .95*m-L.w*1.5)), C.mouth); }
+  if(F.m === "tongue"){ fill(bowl(y, .3*m, .72*m), C.ink); fill(bowl(y, .3*m-L.w*.7, .72*m-L.w*.8), C.tongue); line(curve(0, y+.12*m, .62*m, -.16*m)); }
+  const tear = (x,y,r)=> Array.from({ length:28 }, (_,i)=>{ const t = i/14*Math.PI; return [x + Math.sin(t)*r*Math.pow(Math.sin(t/2),1.3), y + Math.cos(t)*r*1.35]; });
+  if(F.x === "drop")  fill(tear(L.ex*1.15, L.ey-L.eh*1.75, L.er*.62), C.tear);
+  if(F.x === "sweat") fill(tear(L.ex*1.62, L.by+L.eh*.1, L.er*.75), C.tear);
+  if(F.x === "vein"){ const vx = L.ex*1.35, vy = L.by+L.eh*.95, r = L.er*.75; [[1,1],[-1,1],[-1,-1],[1,-1]].forEach(([a,b])=> line([[a*1,b*.25],[a*.42,b*.42],[a*.25,b*1]].map(p=> [vx+p[0]*r, vy+p[1]*r]), "#d83a4e", L.w*1.1)); }
+  return o;
+}
+
+/* 按鈕上的小圖 */
+function faceIcon(F){
+  const L = FACE_AT.a, k = 10, pt = p=> (p[0]*k).toFixed(1) + "," + (-p[1]*k).toFixed(1);
+  return '<svg viewBox="-34 -62 68 74" aria-hidden="true"><ellipse cx="0" cy="-26" rx="32" ry="34" fill="#fff" stroke="#cbb3be" stroke-width="1.5"/>' + faceParts(F, L).map(g=> g.w
+    ? '<polyline points="' + g.p.map(pt).join(" ") + '" fill="none" stroke="' + g.c + '" stroke-width="' + (g.w*k*2).toFixed(1) + '" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<polygon points="' + g.p.map(pt).join(" ") + '" fill="' + g.c + '"/>').join("") + "</svg>";
+}
+
+/* 貼到小人頭上。at(y,z) 是那一點的臉有多凸，圖形順著弧面走，側面看才不會浮起來 */
+const _faceMat = {};
+function faceMat(c){ return _faceMat[c] || (_faceMat[c] = new THREE.MeshStandardMaterial({ color:c, roughness:.95, side:2 })); }
+function faceMesh(g, at, lift){
+  const pos = [], idx = [], put = (x,y)=>{ pos.push(at(y, -x) + lift, y, -x); return pos.length/3 - 1; };
+  if(g.w){
+    const p = g.p, n = p.length, h = g.w;
+    p.forEach((q,i)=>{ const a = p[Math.max(0,i-1)], b = p[Math.min(n-1,i+1)], l = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1, nx = -(b[1]-a[1])/l*h, ny = (b[0]-a[0])/l*h;
+      const k = put(q[0]+nx, q[1]+ny); put(q[0]-nx, q[1]-ny); if(i) idx.push(k-2,k-1,k, k-1,k+1,k); });
+    [p[0], p[n-1]].concat(n < 5 ? p.slice(1,-1) : []).forEach(q=>{ const c = put(q[0], q[1]); for(let i=0;i<=12;i++){ const k = put(q[0]+Math.cos(i/6*Math.PI)*h, q[1]+Math.sin(i/6*Math.PI)*h); if(i) idx.push(c,k-1,k); } });
+  } else {
+    /* 一圈一圈往外補滿，才會貼著弧面 */
+    const n = g.p.length, cx = g.p.reduce((s,q)=> s+q[0], 0)/n, cy = g.p.reduce((s,q)=> s+q[1], 0)/n, R = 6;
+    for(let r=0;r<=R;r++) g.p.forEach(q=> put(cx+(q[0]-cx)*r/R, cy+(q[1]-cy)*r/R));
+    for(let r=0;r<R;r++) for(let i=0;i<n;i++){ const a = r*n+i, b = r*n+(i+1)%n; idx.push(a,b,a+n, b,b+n,a+n); }
+  }
+  /* 每個三角形都朝外，不然會打不到光、顏色變暗 */
+  for(let i=0;i<idx.length;i+=3){ const [a,b,c] = [idx[i]*3, idx[i+1]*3, idx[i+2]*3];
+    if((pos[b+1]-pos[a+1])*(pos[c+2]-pos[a+2]) - (pos[b+2]-pos[a+2])*(pos[c+1]-pos[a+1]) < 0){ const t = idx[i+1]; idx[i+1] = idx[i+2]; idx[i+2] = t; } }
+  const o = new THREE.BufferGeometry(); o.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3)); o.setIndex(new THREE.BufferAttribute(new Uint16Array(idx), 1)); o.computeVertexNormals();
+  const m = new THREE.Mesh(o, faceMat(g.c)); m.userData.face = true; m.userData.part = "head"; return m;
+}
+function faceApply(root, f){
+  const u = root.userData, F = faceOf(f.face), key = F ? F.v : "", img = u.m.head.image;
+  if((u.faceKey || "") === key) return; u.faceKey = key;
+  if(!u.face0) u.face0 = img.children.filter(o=> o.userData.face);      /* 原本的十字線、Q 版原本的臉 */
+  (u.faceNow || []).forEach(o=>{ img.remove(o); o.geometry.dispose(); });
+  u.face0.forEach(o=>{ o.visible = !F; });
+  const at = u.q ? (y,z)=> .2 + 6.5*Math.sqrt(Math.max(0, 1 - Math.pow((y-5.7)/6.3,2) - Math.pow(z/7.1,2))) : MQ.faceAt;
+  u.faceNow = F ? faceParts(F, u.q ? FACE_AT.q : FACE_AT.a).map((g,i)=> faceMesh(g, at, .05 + i*.012)) : [];
+  u.faceNow.forEach(o=> img.add(o));
+}
+
+/* 面板上那一排 */
+function facePick(f, redo){
+  const g = el("div","faces"), add = (v, t, html)=>{ const b = el("button", (f.face || "") === v ? "on" : ""); if(html) b.innerHTML = html; else b.textContent = "無"; b.title = t; b.setAttribute("aria-label", "表情：" + t);
+    b.onclick = ()=>{ if(v) f.face = v; else delete f.face; saveDB(); redo(); }; g.appendChild(b); };
+  add("", "不指定"); FACES.forEach(F=> add(F.v, F.w.tw, faceIcon(F))); return g;
+}
+/* 訊息裡那一行：誰是什麼表情。只寫這次有選的角色 */
+function faceFact(b, cs){
+  const l = cs.map(c=>{ const f = (b.figures || []).find(x=> x.charId === c.id && !x.hide), F = f && faceOf(f.face); if(!F) return null;
+    if(cs.length < 2) return F.w; const n = whoW(c, cs), w = {}; LANGS.forEach(x=>{ w[x.v] = n[x.v] + (x.v === "ko" || x.v === "en" ? " - " : "－") + F.w[x.v]; }); return w; }).filter(Boolean);
+  return l.length ? [W("표정","表情","Expression","表情","表情"), listW(l)] : null;
+}
+
 /* ===== 程式/人偶.js ===== */
 /* ============================================================
    人偶
@@ -10882,6 +11016,7 @@ function dollApply(root, f, on){
     if(par) par.add(root);
     u.poseKey = pk;
   }
+  faceApply(root, f);
   const s = u.unit * (f.scale || 1);
   root.scale.set(f.flip ? -s : s, s, s);
   root.position.set(f.x || 0, f.y || 0, f.z || 0);
@@ -11089,6 +11224,8 @@ function dollPanel(P, f, draw, redo, wrapType, part){
 
   }
   if(main){
+  sec("表情" + (faceOf(f.face) ? "：" + faceOf(f.face).w.tw : ""));
+  P.appendChild(facePick(f, redo));
   sec("姿勢");
   const pg = chips(), cur = JSON.stringify(f.pose);
   dollPoses(f).forEach(s=> chip(pg, s.n, JSON.stringify(dollPose(s.n, f.type)) === cur,
@@ -11802,6 +11939,8 @@ function c2PutFigure(b, c){
   /* 第二個人進來時，把站正中間的第一個往旁邊讓，才不會疊在一起 */
   if(figs.length === 1 && !figs[0].x) figs[0].x = -gap;
   const f = dollNew(b, c, gap);
+  /* 第三個人放中間後面，不然會跟讓開的第一個人疊在一起 */
+  if(figs.some(o=> Math.abs((o.x||0) - f.x) < .05)){ f.x = 0; f.z = -.4; }
   b.figures.push(f);
   return f;
 }
@@ -11876,7 +12015,7 @@ async function c2Canvas(b){
 
 async function c2Export(b){
   const cv = await c2Canvas(b);
-  cv.toBlob(blob=>{ if(blob) saveFile(blob, (b.name || "畫布") + ".png"); else toast("匯出失敗", true); }, "image/png");
+  cv.toBlob(blob=>{ if(blob) saveFile(blob, whoFile(b.name || "畫布") + ".png"); else toast("匯出失敗", true); }, "image/png");
 }
 
 /* ── 掛到分頁上 ─────────────────────────────────── */
@@ -13499,6 +13638,19 @@ const HELLO = W("안녕하세요, 작가님 🙂","はじめまして、こん�
 const TYPE_W = W("신청 종류","ご依頼内容","Type","委托类型","委託類型");
 const DUE_W  = W("희망 마감","希望納期","Preferred deadline","希望完成时间","希望完成");
 const CHAR_W = W("캐릭터","キャラクター","Character","角色","角色");
+/* 給畫師看的東西不寫角色名字，用「女、男」代替；同性別有兩個以上才加 A、B。
+   想寫名字的人可以自己打開（DB.settings.showNames）。自己看的畫面、檢查清單、委託紀錄照樣是名字。 */
+const WHO_W = { f:[W("여자","女性","Female","女","女"), W("여자 캐릭터","女性キャラクター","Female character","女角色","女角色")], m:[W("남자","男性","Male","男","男"), W("남자 캐릭터","男性キャラクター","Male character","男角色","男角色")], x:[CHAR_W, CHAR_W] };
+const whoSex = c=> /^(女|여|F)/i.test(c.sex || "") ? "f" : /^(男|남|M)/i.test(c.sex || "") ? "m" : "x";
+function whoW(c, all, long){
+  const w = {}; if(DB.settings.showNames){ LANGS.forEach(x=>{ w[x.v] = c.name || ""; }); return w; }
+  const k = whoSex(c), same = (all || [c]).filter(x=> whoSex(x) === k), t = same.length > 1 ? " " + String.fromCharCode(65 + Math.max(0, same.indexOf(c))) : "";
+  LANGS.forEach(x=>{ w[x.v] = WHO_W[k][long ? 1 : 0][x.v] + t; }); return w;
+}
+function whoLine(cs){ return cs.length === 1 && !DB.settings.showNames && whoSex(cs[0]) === "x" ? [] : [pairW(CHAR_W, listW(cs.map(c=> whoW(c, cs))))]; }
+/* 存檔的檔名畫師也看得到，把角色名字換掉 */
+function whoFile(t){ if(!DB.settings.showNames) DB.characters.slice().sort((a,b)=> (b.name || "").length - (a.name || "").length).forEach(c=>{ if((c.name || "").trim().length > 1) t = t.split(c.name).join(whoW(c, [c], true).tw); }); return t; }
+function whoToggle(after){ return chk(DB.settings.showNames, "給畫師看角色名字", v=>{ DB.settings.showNames = v; saveDB(); after(); }, "沒勾的話，會用「女、男」代替名字"); }
 const TEMPLATES = [
   {
     id:"apply", name:"新委託申請書", useChar:true,
@@ -13512,7 +13664,7 @@ const TEMPLATES = [
       const o = [HELLO, W("커미션 신청드리고 싶어서 연락드렸어요.","イラストのご依頼をお願いしたく、ご連絡いたしました。","I'd love to commission an illustration from you.","想跟您约稿，所以来联系您。","想跟您申請委託，所以來訊息了。"), ""];
       if(f.type) o.push(pairW(TYPE_W, f.type));
       if(f.deadline) o.push(pairW(DUE_W, f.deadline));
-      if(c) o.push(pairW(CHAR_W, c.name));
+      if(c) o.push(...whoLine([c]));
       if(on.pose && f.pose) o.push(pairW(W("희망 포즈 / 표정","希望のポーズ・表情","Pose / expression","希望的姿势／表情","希望姿勢／表情"), f.pose));
       if(c) o.push(...descLines([c]));
       if(f.extra) o.push("", f.extra);
@@ -13581,12 +13733,16 @@ const TEMPLATES = [
 const ASK_W = W("커미션 가능하신지, 가격대와 대기 기간이 어떻게 되는지 여쭤봐도 될까요?","現在ご依頼は可能でしょうか？料金と納期の目安も教えていただけますと幸いです。","Are you open for commissions? Could you also tell me your price range and waiting time?","请问现在方便接稿吗？价位和等待时间大概是多少呢？","想請問現在方便接委託嗎？價位和等待時間大概是怎麼樣呢？");
 
 /* 角色設定那幾行。那個語言還沒填的，兩邊都不放，另外提醒使用者 */
+function descHead(c, all){
+  if(all.length < 2) return W("[캐릭터 설정] ","【キャラクター設定】","[Character details] ","【角色设定】","［角色設定］");
+  const w = whoW(c, all, true); return W("[" + w.ko + " 설정] ","【" + w.ja + "の設定】","[" + w.en + " details] ","【" + w.cn + "设定】","［" + w.tw + "設定］");
+}
 function descLines(chars){
   const l = lang().v, o = [];
   chars.forEach(c=>{
     if(!descOf(c, l)) return;
     const d = {}; LANGS.forEach(x=>{ d[x.v] = descOf(c, x.v); }); d.tw = descOf(c, "tw") || "（中文描述還沒填）";
-    o.push("", W("[캐릭터 설정] ","【キャラクター設定】","[Character details] ","【角色设定】","［角色設定］"), d);
+    o.push("", descHead(c, chars), d);
   });
   return o;
 }
@@ -13682,7 +13838,7 @@ function messageBody(){
   /* 左欄：模板與填空 */
   const left = el("div","msg-form scroller");
   left.appendChild(el("div","eyebrow","畫師用哪種語言"));
-  langPicker(left);
+  langPicker(left); left.appendChild(whoToggle(renderStage));
   left.appendChild(el("div","eyebrow","選範本"));
   const picker = el("div","tpl-list");
   TEMPLATES.forEach(x=>{
@@ -13793,7 +13949,7 @@ function copyCheck(c, edited){
 function tplCheck(){
   const t = TEMPLATES.find(x=> x.id === tplId), f = msgData(), cfg = msgCfg(), c = DB.characters.find(x=> x.id === tplChar), o = { has:[], miss:[], send:[], warn:[] };
   const jump = k=> ()=>{ const r = [...document.querySelectorAll(".mfield")].find(x=> x.firstChild.textContent === k), i = r && r.querySelector("input,textarea"); if(i){ i.scrollIntoView({ block:"center" }); i.focus(); } };
-  if(t.useChar){ if(c){ o.has.push(c.name + "的名字"); if(descOf(c, lang().v)) o.has.push(c.name + "的設定"); else o.miss.push([c.name + "的" + lang().t + "設定", ()=>{ ci = DB.characters.indexOf(c); goTab("chars"); }]); o.send.push("角色參考圖"); } else o.miss.push(["角色", ()=>{ const g = document.querySelector(".msg-form"); if(g) g.scrollTop = 0; }]); }
+  if(t.useChar){ if(c){ if(DB.settings.showNames) o.has.push(c.name + "的名字"); if(descOf(c, lang().v)) o.has.push(c.name + "的設定"); else o.miss.push([c.name + "的" + lang().t + "設定", ()=>{ ci = DB.characters.indexOf(c); goTab("chars"); }]); o.send.push("角色參考圖"); } else o.miss.push(["角色", ()=>{ const g = document.querySelector(".msg-form"); if(g) g.scrollTop = 0; }]); }
   t.fields.forEach(x=>{ if(x.pose && !cfg.allowPoseExpression) return; if((f[x.k] || "").trim()) o.has.push(x.t); else if(x.k !== "extra") o.miss.push([x.t, jump(x.t)]); });
   return o;
 }
@@ -14153,6 +14309,7 @@ function flowWear(c){
 function flowFacts(){
   const f = FL(), o = [];
   if(f.mood.length) o.push([W("분위기","雰囲気","Mood","氛围","氣氛"), listW(f.mood.map(moodOf).filter(Boolean))]);
+  const fb = !f.skipBoard && flowBoardNow(), ff = fb && faceFact(fb, flowChars()); if(ff) o.push(ff);
   const bg = bgOf(f.bg); if(bg) o.push([W("배경","背景","Background","背景","背景"), bg]);
   if(Number(f.budget)){ const m = {}, u = CUR_W[f.cur || lang().cur]; LANGS.forEach(l=>{ m[l.v] = money(f.budget) + u[l.v]; }); o.push([W("예산","ご予算","Budget","预算","預算"), m]); }
   if(f.due) o.push([DUE_W, f.due.replace(/-/g, "/")]);
@@ -14163,12 +14320,12 @@ function flowLines(){
   const o = [HELLO];
   o.push(f.kind === "dm" ? TEMPLATES.find(x=> x.id === "ask").build({}, null, {})[1] : TEMPLATES[0].build({}, null, {})[1], "");
   o.push(pairW(TYPE_W, t.w));
-  o.push(pairW(CHAR_W, listW(cs.map(c=> c.name))));
+  o.push(...whoLine(cs));
   cs.forEach(c=>{
     const w = flowWear(c); if(!w) return;
     if(w.raw) raw.push(c.name + "的服裝");
-    const lab = W("의상","衣装","Outfit","服装","服裝"), lb = {};
-    LANGS.forEach(x=>{ lb[x.v] = lab[x.v] + (cs.length > 1 ? (x.v === "ko" || x.v === "en" ? " (" + c.name + ")" : "（" + c.name + "）") : ""); });
+    const who = whoW(c, cs), lab = W("의상","衣装","Outfit","服装","服裝"), lb = {};
+    LANGS.forEach(x=>{ lb[x.v] = lab[x.v] + (cs.length > 1 ? (x.v === "ko" || x.v === "en" ? " (" + who[x.v] + ")" : "（" + who[x.v] + "）") : ""); });
     o.push(pairW(lb, w.w));
   });
   flowFacts().forEach(([a,b])=> o.push(pairW(a, b))); raw.push(...ownMiss());
@@ -14364,7 +14521,7 @@ function flowS5(m, f){
   const g = el("div","msg flow-msg"), left = el("div","msg-form scroller");
   const pv = el("button","solid flow-pv","預覽委託需求"); pv.onclick = ()=> openSheet("req"); left.appendChild(pv);
   left.appendChild(el("div","hint","把角色參考圖、設定、構圖排成一張圖，看過再存、再傳。"));
-  left.appendChild(el("div","eyebrow","畫師用哪種語言")); langPicker(left);
+  left.appendChild(el("div","eyebrow","畫師用哪種語言")); langPicker(left); left.appendChild(whoToggle(renderStage));
   left.appendChild(el("div","eyebrow","要寫哪一種"));
   const kinds = el("div","tpl-list");
   [["apply","委託申請"],["dm","先問檔期和價錢"]].forEach(([v,t])=>{
@@ -14538,8 +14695,8 @@ async function sheetCanvas(kind, chars, l){
   /* 每個角色 */
   for(const c of chars){
     const col = /^#[0-9a-f]{6}$/i.test(c.color||"") ? c.color : accent, big = kind === "card" ? 68 : 46, y0 = y;
-    y += text(c.name || "", SH_P + 34, y, IN - 34, big, { b:1, lh:1.3 });
-    const who = shWho(c, l); if(who) y += text(who, SH_P + 34, y, IN - 34, 27, { c:"#4a4e57" });
+    y += text(say(whoW(c, chars, true), l), SH_P + 34, y, IN - 34, big, { b:1, lh:1.3 });
+    const who = shWho(DB.settings.showNames || whoSex(c) === "x" ? c : { age:c.age }, l); if(who) y += text(who, SH_P + 34, y, IN - 34, 27, { c:"#4a4e57" });
     rect(col, SH_P, y0 + 8, 12, y - y0 - 14); y += 26;
 
     const pics = []; for(const a of sheetPics(kind, c)){ const im = await shLoad(a.src); if(im && im.width) pics.push({ im, r:im.width/im.height, cap:{ by:(a.m.by||"").trim(), ai:!!a.m.isAI } }); }
@@ -14616,7 +14773,7 @@ function openSheet(kind, c){
   };
   const later = ()=>{ clearTimeout(wait); wait = setTimeout(paint, 350); };
   save.onclick = ()=>{
-    const name = (kind === "card" ? "角色卡_" : "委託需求_") + chars().map(x=> x.name).join("、").replace(/[\\\/:*?"<>|]/g, "") + ".png";
+    const name = (kind === "card" ? "角色卡_" : "委託需求_") + chars().map(x=> whoW(x, chars()).tw).join("、").replace(/[\\\/:*?"<>|]/g, "") + ".png";
     try{ cv.toBlob(async b=>{ if(!b){ toast("存檔失敗", true); return; } if(await saveFile(b, name) && kind === "req"){ FL().sheet = true; saveDB(); } }, "image/png"); }
     catch(e){ toast("放在資料夾裡的圖，直接點開網頁時存不了。請改用「＋ 加圖」放進來", true); }
   };
@@ -14626,6 +14783,7 @@ function openSheet(kind, c){
     side.appendChild(save);
     side.appendChild(el("div","eyebrow","畫師用哪種語言"));
     const lg = el("div","tpl-list"); LANGS.forEach(l=>{ const b = el("button","tpl" + (l === lang() ? " on" : ""), l.t); b.setAttribute("aria-pressed", l === lang() ? "true" : "false"); b.onclick = ()=>{ DB.settings.lang = l.v; saveDB(); controls(); paint(); }; lg.appendChild(b); }); side.appendChild(lg);
+    side.appendChild(whoToggle(()=>{ controls(); paint(); }));
 
     const warn = [];
     chars().forEach(c=>{
@@ -14734,10 +14892,11 @@ async function othersDraw(y, k){
    按「複製圖」就把那一張放進剪貼簿，到畫師的表格或聊天室貼上；再按一次換下一張。
    複製的是整張圖，只縮到長邊 1200。全程在這台裝置上，不會傳出去。
    ============================================================ */
-/* 這次有哪些圖：{kind,name,src} 或 {kind,name,make}，make 是現畫的（構圖） */
+/* file 是存檔用的名字，畫師會看到，所以不寫角色名。
+   這次有哪些圖：{kind,name,src} 或 {kind,name,make}，make 是現畫的（構圖） */
 function cpPool(){
   const f = FL(), l = lang().v, out = [], ai = m=> m && m.isAI ? say(SH.ai, l) : "";
-  flowChars().forEach(c=> sheetPics("req", c).forEach(a=> out.push({ key:"c:" + c.id + ":" + a.key, kind:"char", src:a.src, name:c.name, cap:ai(a.m), char:c })));
+  flowChars().forEach((c,i,cs)=> sheetPics("req", c).forEach(a=> out.push({ key:"c:" + c.id + ":" + a.key, kind:"char", src:a.src, name:c.name, file:whoW(c, cs).tw, cap:ai(a.m), char:c })));
   const b = flowBoardNow(); if(b && !f.skipBoard) out.push({ key:"comp", kind:"comp", make:()=> c2Canvas(b), sig:JSON.stringify(b), name:"構圖", cap:"" });
   (f.others || []).forEach(o=>{ o.id = o.id || "o" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); out.push({ key:o.id, kind:"other", src:o.src, name:o.kind || o.note || "其他參考圖", cap:[othersText(o, l), ai(o)].filter(Boolean).join(" · ") }); });
   return out;
@@ -14778,7 +14937,7 @@ async function cpSave(pics){
   let n = 0;
   for(const [i,p] of pics.entries()){
     const x = cpReady(p); await x.p; const own = p.src && picBlob(p.src), keep = own && { "image/jpeg":"jpg", "image/png":"png", "image/gif":"gif" }[own.type], b = keep ? own : x.blob; if(!b) continue;
-    if(await saveFile(b, (i+1) + "_" + p.name.replace(/[\\\/:*?"<>|]/g, "") + "." + (keep || "png")) === false) break;
+    if(await saveFile(b, (i+1) + "_" + (p.file || p.name).replace(/[\\\/:*?"<>|]/g, "") + "." + (keep || "png")) === false) break;
     n++; if(i < pics.length - 1) await new Promise(ok=> setTimeout(ok, 350));
   }
   toast(n ? "存了 " + n + " 張圖，可以上傳給畫師" : "沒有存到圖", !n);
@@ -14989,13 +15148,13 @@ const GUIDE_PARTS = {
     ["3 服裝","服裝卡片|來自「我的角色 → 服裝」","自己寫|這次想穿別的，打在下面","交給畫師|讓畫師設計"],
     ["4 感覺","▸ 分類的標題|點一下打開，再點一次收起來。收起來時旁邊會寫已經選了什麼","氣氛|可以選很多個","背景|選一種，再點一次取消","自己加的 → ＋ 新增|加自己的氣氛或背景，每種語言各寫一個，以後都能選。旁邊的「改」可以改字或刪掉","預算|可以不填。幣別在右邊選","希望什麼時候好|可以不填","還想跟畫師說什麼|會原樣放進訊息"],
     ["5 構圖","小人|照你前面選的角色自動放好，用法和「構圖板」一樣","交給畫師，不排|跳過構圖，訊息會改成請畫師決定"],
-    ["6 訊息","複製|複製完會列出寫了什麼、還缺什麼、哪些圖要另外傳。點缺的那項就跳過去補","畫師用哪種語言|五種可以選，另一邊是中文意思","委託申請／先問檔期和價錢|還不確定要不要委託，就選後面那個","預覽委託需求|選角色參考圖，和設定、構圖排成一張圖。視窗的用法和角色卡一樣，每個角色最多四張","其他參考圖|不屬於哪個角色的圖，例如道具、背景、動物，最多六張。「這是什麼」選現成的，會自動換成畫師的語言；自己打的說明照原樣放","複製圖|把角色、構圖、其他參考圖一張一張複製，貼到畫師的表格或聊天室。按一次複製一張，再按換下一張。點小圖可以只複製那一張","↓ 存圖|對方的網站貼不上圖時，全部存下來再上傳","固定段落|要不要放翻譯工具致歉、不拿去訓練 AI 的承諾等。按「改」可以改字，也能新增自己的","存構圖圖片|訊息貼不了圖，要另外傳給畫師","送出前看一下|黃色框，列出還沒翻譯或沒填的地方","存到委託紀錄|存成一筆，記帳本也會一起有"],
+    ["6 訊息","複製|複製完會列出寫了什麼、還缺什麼、哪些圖要另外傳。點缺的那項就跳過去補","畫師用哪種語言|五種可以選，另一邊是中文意思","給畫師看角色名字|平常不勾，訊息和圖上會用「女、男」代替，名字只有你看得到。同性別有兩個以上會加 A、B","委託申請／先問檔期和價錢|還不確定要不要委託，就選後面那個","預覽委託需求|選角色參考圖，和設定、構圖排成一張圖。視窗的用法和角色卡一樣，每個角色最多四張","其他參考圖|不屬於哪個角色的圖，例如道具、背景、動物，最多六張。「這是什麼」選現成的，會自動換成畫師的語言；自己打的說明照原樣放","複製圖|把角色、構圖、其他參考圖一張一張複製，貼到畫師的表格或聊天室。按一次複製一張，再按換下一張。點小圖可以只複製那一張","↓ 存圖|對方的網站貼不上圖時，全部存下來再上傳","固定段落|要不要放翻譯工具致歉、不拿去訓練 AI 的承諾等。按「改」可以改字，也能新增自己的","存構圖圖片|訊息貼不了圖，要另外傳給畫師","送出前看一下|黃色框，列出還沒翻譯或沒填的地方","存到委託紀錄|存成一筆，記帳本也會一起有"],
     ["最下面","← 上一步、下一步 →|選過的都會留著","重新開始|清掉這次選的。構圖和存好的紀錄不會動","清空這一步|只清現在這一步選的"]],
   board:[
     ["上面那排","✥ 移動|拖小人換位置","↻ 轉手腳|拖手、腳、頭、身體，改姿勢","✚ 文字|按了再點畫布。點兩下可以改字，拖著可以移動","✚ 箭頭|在畫布上拉一條，中間可以加字","↶ 復原、↷ 重做|退回上一個動作，再拿回來","清空|拿掉小人、文字、箭頭和底圖","↓ 匯出 PNG|存成圖片","◧ 常用、細項 ◨|收起或打開兩邊的工具，畫布會變大"],
     ["左邊：板子","選單|換到另一塊板子","＋ 新的|開一塊空的","板子名稱|改名字","這是哪一筆委託|有委託紀錄才會出現，把構圖和那一筆連起來","刪掉這塊板子|刪了救不回來"],
     ["左邊：畫布和取景","直式、橫式、正方形|畫布的比例","大頭到遠景|看得到身體多少"],
-    ["左邊：人","選角色，＋ 放進來|放一個小人，可以放很多個","女生、男生、Q 版|換體型","正面到背面、左右翻|換面向","站直到躺下|十九種現成姿勢"],
+    ["左邊：人","選角色，＋ 放進來|放一個小人，可以放很多個","女生、男生、Q 版|換體型","正面到背面、左右翻|換面向","表情|微笑、害羞、愛心眼、生氣、大哭等十七種。點一下就換，按「無」恢復原樣。委託訊息也會寫上是什麼表情","站直到躺下|十九種現成姿勢"],
     ["右邊：圖層","眼睛|暫時藏起來，匯出也不會有","✕|拿掉這個人","＋ 放底圖|墊一張圖在下面對照，可以調深淺","人的透明|讓底圖透出來"],
     ["右邊：細調","名字、顏色|分得出誰是誰","轉身、大小|用滑桿慢慢調","微調姿勢|選一個部位，再拉角度。歪掉就按「歸零」","身材比例|頭身、肩寬、腿長等。可以全部恢復","前後|兩個人誰擋住誰、手要在身體前面還是後面"]],
   orders:[
@@ -15137,7 +15296,7 @@ const TOUR = [
   { ch:"我要委託", t:"2 選角色", x:"你放的角色都在這裡，點一下就選好。雙人互動要選兩個。", pre:()=> tFlow(1), at:()=> tq(".flow-grid"), free:true },
   { ch:"我要委託", t:"3 選衣服", x:"角色有存服裝，這裡就會出現。也可以自己寫，或交給畫師設計。", pre:()=> tFlow(2), at:()=> tq(".flow-main .flow-grid").slice(0,1), free:true },
   { ch:"我要委託", t:"4 選感覺", x:"點標題打開每一類，再點想要的氣氛。沒有想要的，就到「自己加的」新增。往下還有背景、預算、日期，都可以不填。", pre:()=> tFlow(3), at:()=> tq(".flow-folds").slice(0,1), free:true },
-  { ch:"我要委託", t:"5 擺姿勢", x:"小人已經放好了，直接拖就能換位置，弄錯就按「↶ 復原」。\n不想排，按右下角「交給畫師，不排」就好。", pre:()=> tFlow(4), at:()=> tq(".c2-stage"), free:true },
+  { ch:"我要委託", t:"5 擺姿勢", x:"小人已經放好了，直接拖就能換位置，弄錯就按「↶ 復原」。旁邊可以選表情和姿勢。\n不想排，按右下角「交給畫師，不排」就好。", pre:()=> tFlow(4), at:()=> tq(".c2-stage"), free:true },
   { ch:"我要委託", t:"6 訊息做好了", x:"先選畫師用的語言，訊息會跟著換。", pre:()=> tFlow(5), at:()=> tq(".flow-msg .tpl-list").slice(0,1), free:true },
   { ch:"我要委託", t:"複製，貼給畫師", x:"這一格是給畫師的，按「複製」就能貼過去。另一格是中文意思。\n想改字，直接在格子裡打就好。", pre:()=> tFlow(5), at:()=> tq(".flow-msg .mini").filter(n=> n.textContent === "複製").slice(0,1) },
   { ch:"我要委託", t:"圖也可以用複製的", x:"文字貼好後，按「複製圖」，到畫師那邊貼上。再按一次就換下一張，不用先存檔。\n這裡會有角色的圖、構圖，還有你加的其他參考圖。", pre:()=> tFlow(5), at:()=> tq(".cp") },

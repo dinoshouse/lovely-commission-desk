@@ -4,10 +4,11 @@
    按「複製圖」就把那一張放進剪貼簿，到畫師的表格或聊天室貼上；再按一次換下一張。
    複製的是整張圖，只縮到長邊 1200。全程在這台裝置上，不會傳出去。
    ============================================================ */
-/* 這次有哪些圖：{kind,name,src} 或 {kind,name,make}，make 是現畫的（構圖） */
+/* file 是存檔用的名字，畫師會看到，所以不寫角色名。
+   這次有哪些圖：{kind,name,src} 或 {kind,name,make}，make 是現畫的（構圖） */
 function cpPool(){
   const f = FL(), l = lang().v, out = [], ai = m=> m && m.isAI ? say(SH.ai, l) : "";
-  flowChars().forEach(c=> sheetPics("req", c).forEach(a=> out.push({ key:"c:" + c.id + ":" + a.key, kind:"char", src:a.src, name:c.name, cap:ai(a.m), char:c })));
+  flowChars().forEach((c,i,cs)=> sheetPics("req", c).forEach(a=> out.push({ key:"c:" + c.id + ":" + a.key, kind:"char", src:a.src, name:c.name, file:whoW(c, cs).tw, cap:ai(a.m), char:c })));
   const b = flowBoardNow(); if(b && !f.skipBoard) out.push({ key:"comp", kind:"comp", make:()=> c2Canvas(b), sig:JSON.stringify(b), name:"構圖", cap:"" });
   (f.others || []).forEach(o=>{ o.id = o.id || "o" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); out.push({ key:o.id, kind:"other", src:o.src, name:o.kind || o.note || "其他參考圖", cap:[othersText(o, l), ai(o)].filter(Boolean).join(" · ") }); });
   return out;
@@ -48,7 +49,7 @@ async function cpSave(pics){
   let n = 0;
   for(const [i,p] of pics.entries()){
     const x = cpReady(p); await x.p; const own = p.src && picBlob(p.src), keep = own && { "image/jpeg":"jpg", "image/png":"png", "image/gif":"gif" }[own.type], b = keep ? own : x.blob; if(!b) continue;
-    if(await saveFile(b, (i+1) + "_" + p.name.replace(/[\\\/:*?"<>|]/g, "") + "." + (keep || "png")) === false) break;
+    if(await saveFile(b, (i+1) + "_" + (p.file || p.name).replace(/[\\\/:*?"<>|]/g, "") + "." + (keep || "png")) === false) break;
     n++; if(i < pics.length - 1) await new Promise(ok=> setTimeout(ok, 350));
   }
   toast(n ? "存了 " + n + " 張圖，可以上傳給畫師" : "沒有存到圖", !n);

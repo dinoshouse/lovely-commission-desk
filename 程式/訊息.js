@@ -32,6 +32,19 @@ const HELLO = W("안녕하세요, 작가님 🙂","はじめまして、こん�
 const TYPE_W = W("신청 종류","ご依頼内容","Type","委托类型","委託類型");
 const DUE_W  = W("희망 마감","希望納期","Preferred deadline","希望完成时间","希望完成");
 const CHAR_W = W("캐릭터","キャラクター","Character","角色","角色");
+/* 給畫師看的東西不寫角色名字，用「女、男」代替；同性別有兩個以上才加 A、B。
+   想寫名字的人可以自己打開（DB.settings.showNames）。自己看的畫面、檢查清單、委託紀錄照樣是名字。 */
+const WHO_W = { f:[W("여자","女性","Female","女","女"), W("여자 캐릭터","女性キャラクター","Female character","女角色","女角色")], m:[W("남자","男性","Male","男","男"), W("남자 캐릭터","男性キャラクター","Male character","男角色","男角色")], x:[CHAR_W, CHAR_W] };
+const whoSex = c=> /^(女|여|F)/i.test(c.sex || "") ? "f" : /^(男|남|M)/i.test(c.sex || "") ? "m" : "x";
+function whoW(c, all, long){
+  const w = {}; if(DB.settings.showNames){ LANGS.forEach(x=>{ w[x.v] = c.name || ""; }); return w; }
+  const k = whoSex(c), same = (all || [c]).filter(x=> whoSex(x) === k), t = same.length > 1 ? " " + String.fromCharCode(65 + Math.max(0, same.indexOf(c))) : "";
+  LANGS.forEach(x=>{ w[x.v] = WHO_W[k][long ? 1 : 0][x.v] + t; }); return w;
+}
+function whoLine(cs){ return cs.length === 1 && !DB.settings.showNames && whoSex(cs[0]) === "x" ? [] : [pairW(CHAR_W, listW(cs.map(c=> whoW(c, cs))))]; }
+/* 存檔的檔名畫師也看得到，把角色名字換掉 */
+function whoFile(t){ if(!DB.settings.showNames) DB.characters.slice().sort((a,b)=> (b.name || "").length - (a.name || "").length).forEach(c=>{ if((c.name || "").trim().length > 1) t = t.split(c.name).join(whoW(c, [c], true).tw); }); return t; }
+function whoToggle(after){ return chk(DB.settings.showNames, "給畫師看角色名字", v=>{ DB.settings.showNames = v; saveDB(); after(); }, "沒勾的話，會用「女、男」代替名字"); }
 const TEMPLATES = [
   {
     id:"apply", name:"新委託申請書", useChar:true,
@@ -45,7 +58,7 @@ const TEMPLATES = [
       const o = [HELLO, W("커미션 신청드리고 싶어서 연락드렸어요.","イラストのご依頼をお願いしたく、ご連絡いたしました。","I'd love to commission an illustration from you.","想跟您约稿，所以来联系您。","想跟您申請委託，所以來訊息了。"), ""];
       if(f.type) o.push(pairW(TYPE_W, f.type));
       if(f.deadline) o.push(pairW(DUE_W, f.deadline));
-      if(c) o.push(pairW(CHAR_W, c.name));
+      if(c) o.push(...whoLine([c]));
       if(on.pose && f.pose) o.push(pairW(W("희망 포즈 / 표정","希望のポーズ・表情","Pose / expression","希望的姿势／表情","希望姿勢／表情"), f.pose));
       if(c) o.push(...descLines([c]));
       if(f.extra) o.push("", f.extra);
@@ -114,12 +127,16 @@ const TEMPLATES = [
 const ASK_W = W("커미션 가능하신지, 가격대와 대기 기간이 어떻게 되는지 여쭤봐도 될까요?","現在ご依頼は可能でしょうか？料金と納期の目安も教えていただけますと幸いです。","Are you open for commissions? Could you also tell me your price range and waiting time?","请问现在方便接稿吗？价位和等待时间大概是多少呢？","想請問現在方便接委託嗎？價位和等待時間大概是怎麼樣呢？");
 
 /* 角色設定那幾行。那個語言還沒填的，兩邊都不放，另外提醒使用者 */
+function descHead(c, all){
+  if(all.length < 2) return W("[캐릭터 설정] ","【キャラクター設定】","[Character details] ","【角色设定】","［角色設定］");
+  const w = whoW(c, all, true); return W("[" + w.ko + " 설정] ","【" + w.ja + "の設定】","[" + w.en + " details] ","【" + w.cn + "设定】","［" + w.tw + "設定］");
+}
 function descLines(chars){
   const l = lang().v, o = [];
   chars.forEach(c=>{
     if(!descOf(c, l)) return;
     const d = {}; LANGS.forEach(x=>{ d[x.v] = descOf(c, x.v); }); d.tw = descOf(c, "tw") || "（中文描述還沒填）";
-    o.push("", W("[캐릭터 설정] ","【キャラクター設定】","[Character details] ","【角色设定】","［角色設定］"), d);
+    o.push("", descHead(c, chars), d);
   });
   return o;
 }
@@ -215,7 +232,7 @@ function messageBody(){
   /* 左欄：模板與填空 */
   const left = el("div","msg-form scroller");
   left.appendChild(el("div","eyebrow","畫師用哪種語言"));
-  langPicker(left);
+  langPicker(left); left.appendChild(whoToggle(renderStage));
   left.appendChild(el("div","eyebrow","選範本"));
   const picker = el("div","tpl-list");
   TEMPLATES.forEach(x=>{
@@ -326,7 +343,7 @@ function copyCheck(c, edited){
 function tplCheck(){
   const t = TEMPLATES.find(x=> x.id === tplId), f = msgData(), cfg = msgCfg(), c = DB.characters.find(x=> x.id === tplChar), o = { has:[], miss:[], send:[], warn:[] };
   const jump = k=> ()=>{ const r = [...document.querySelectorAll(".mfield")].find(x=> x.firstChild.textContent === k), i = r && r.querySelector("input,textarea"); if(i){ i.scrollIntoView({ block:"center" }); i.focus(); } };
-  if(t.useChar){ if(c){ o.has.push(c.name + "的名字"); if(descOf(c, lang().v)) o.has.push(c.name + "的設定"); else o.miss.push([c.name + "的" + lang().t + "設定", ()=>{ ci = DB.characters.indexOf(c); goTab("chars"); }]); o.send.push("角色參考圖"); } else o.miss.push(["角色", ()=>{ const g = document.querySelector(".msg-form"); if(g) g.scrollTop = 0; }]); }
+  if(t.useChar){ if(c){ if(DB.settings.showNames) o.has.push(c.name + "的名字"); if(descOf(c, lang().v)) o.has.push(c.name + "的設定"); else o.miss.push([c.name + "的" + lang().t + "設定", ()=>{ ci = DB.characters.indexOf(c); goTab("chars"); }]); o.send.push("角色參考圖"); } else o.miss.push(["角色", ()=>{ const g = document.querySelector(".msg-form"); if(g) g.scrollTop = 0; }]); }
   t.fields.forEach(x=>{ if(x.pose && !cfg.allowPoseExpression) return; if((f[x.k] || "").trim()) o.has.push(x.t); else if(x.k !== "extra") o.miss.push([x.t, jump(x.t)]); });
   return o;
 }

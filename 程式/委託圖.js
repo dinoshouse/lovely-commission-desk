@@ -114,8 +114,8 @@ async function sheetCanvas(kind, chars, l){
   /* 每個角色 */
   for(const c of chars){
     const col = /^#[0-9a-f]{6}$/i.test(c.color||"") ? c.color : accent, big = kind === "card" ? 68 : 46, y0 = y;
-    y += text(c.name || "", SH_P + 34, y, IN - 34, big, { b:1, lh:1.3 });
-    const who = shWho(c, l); if(who) y += text(who, SH_P + 34, y, IN - 34, 27, { c:"#4a4e57" });
+    y += text(say(whoW(c, chars, true), l), SH_P + 34, y, IN - 34, big, { b:1, lh:1.3 });
+    const who = shWho(DB.settings.showNames || whoSex(c) === "x" ? c : { age:c.age }, l); if(who) y += text(who, SH_P + 34, y, IN - 34, 27, { c:"#4a4e57" });
     rect(col, SH_P, y0 + 8, 12, y - y0 - 14); y += 26;
 
     const pics = []; for(const a of sheetPics(kind, c)){ const im = await shLoad(a.src); if(im && im.width) pics.push({ im, r:im.width/im.height, cap:{ by:(a.m.by||"").trim(), ai:!!a.m.isAI } }); }
@@ -192,7 +192,7 @@ function openSheet(kind, c){
   };
   const later = ()=>{ clearTimeout(wait); wait = setTimeout(paint, 350); };
   save.onclick = ()=>{
-    const name = (kind === "card" ? "角色卡_" : "委託需求_") + chars().map(x=> x.name).join("、").replace(/[\\\/:*?"<>|]/g, "") + ".png";
+    const name = (kind === "card" ? "角色卡_" : "委託需求_") + chars().map(x=> whoW(x, chars()).tw).join("、").replace(/[\\\/:*?"<>|]/g, "") + ".png";
     try{ cv.toBlob(async b=>{ if(!b){ toast("存檔失敗", true); return; } if(await saveFile(b, name) && kind === "req"){ FL().sheet = true; saveDB(); } }, "image/png"); }
     catch(e){ toast("放在資料夾裡的圖，直接點開網頁時存不了。請改用「＋ 加圖」放進來", true); }
   };
@@ -202,6 +202,7 @@ function openSheet(kind, c){
     side.appendChild(save);
     side.appendChild(el("div","eyebrow","畫師用哪種語言"));
     const lg = el("div","tpl-list"); LANGS.forEach(l=>{ const b = el("button","tpl" + (l === lang() ? " on" : ""), l.t); b.setAttribute("aria-pressed", l === lang() ? "true" : "false"); b.onclick = ()=>{ DB.settings.lang = l.v; saveDB(); controls(); paint(); }; lg.appendChild(b); }); side.appendChild(lg);
+    side.appendChild(whoToggle(()=>{ controls(); paint(); }));
 
     const warn = [];
     chars().forEach(c=>{

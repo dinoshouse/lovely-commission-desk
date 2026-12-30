@@ -97,14 +97,16 @@ const MQ = (function(){
       }
       return p;
   }
+  /* 臉上某一點有多凸。十字線和表情都靠它貼著臉 */
+  function surf(y, z){
+    const y0 = HEAD[0][0], y1 = HEAD[HEAD.length-1][0];
+    const [f,,wd,c] = smooth(HEAD, y), e = Math.min(1, Math.min(y-y0, y1-y)/((y1-y0)*.12));
+    const k = Math.sqrt(Math.max(0, 1-(1-e)*(1-e))), q = Math.max(0, k*k - Math.pow(z/wd,2));
+    return facial([c + f*Math.sqrt(q), y, z])[0];
+  }
   /* 臉上的十字線：讓人一眼看出頭朝哪邊、有沒有抬頭 */
   function faceLine(head, pts, w, mt){
-    const pos = [], idx = [], y0 = HEAD[0][0], y1 = HEAD[HEAD.length-1][0];
-    const surf = (y,z)=>{
-      const [f,,wd,c] = smooth(HEAD, y), e = Math.min(1, Math.min(y-y0, y1-y)/((y1-y0)*.12));
-      const k = Math.sqrt(Math.max(0, 1-(1-e)*(1-e))), q = Math.max(0, k*k - Math.pow(z/wd,2));
-      return facial([c + f*Math.sqrt(q), y, z])[0];
-    };
+    const pos = [], idx = [];
     pts.forEach(([y,z],i)=>{
       const n = pts[Math.min(i+1,pts.length-1)], q = pts[Math.max(i-1,0)], L = Math.hypot(n[0]-q[0], n[1]-q[1]);
       const ay = -(n[1]-q[1])/L*w, az = (n[0]-q[0])/L*w, x = surf(y,z) + .05;
@@ -176,7 +178,7 @@ const MQ = (function(){
       });
     }
   }
-  return { THREE:T, Male:class extends Doll{ constructor(){ super("m"); } },
+  return { THREE:T, faceAt:surf, Male:class extends Doll{ constructor(){ super("m"); } },
            Female:class extends Doll{ constructor(){ super("f"); } },
            Child:class extends Doll{ constructor(){ super("q"); } } };
 })();
