@@ -12,6 +12,8 @@ BAD = {
 SHEET = r"globalAlpha|globalCompositeOperation|\.filter\s*=|getImageData|putImageData|createPattern|\.clip\s*\(|\.(shadowBlur|rotate|transform)\b"
 out, n = [], 0
 sheet = open(os.path.join(HERE, "程式", "委託圖.js"), encoding="utf-8").read()
+others = open(os.path.join(HERE, "程式", "其他參考圖.js"), encoding="utf-8").read()
+if re.search(SHEET, others) or "drawImage(" in others: out.append("程式/其他參考圖.js：圖片要用 委託圖.js 的 photo() 放，不可以自己畫")
 out += ["程式/委託圖.js：會改動或疊合圖片（%s）" % m.group() for m in re.finditer(SHEET, sheet)]
 if sheet.count("drawImage(") != 1 or "x.drawImage(im, X, Y, w, h)" not in sheet: out.append("程式/委託圖.js：畫圖的方式變了，要確認圖片還是整張放、不裁切、不重疊")
 for r, ds, fs in os.walk(HERE):

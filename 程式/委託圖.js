@@ -103,7 +103,7 @@ async function sheetCanvas(kind, chars, l){
   const main = chars[0], accent = /^#[0-9a-f]{6}$/i.test(main.color||"") ? main.color : "#3F7FD0";
   if(kind === "req"){
     y += text(say(SH.req, l), SH_P, y, IN, 56, { b:1, lh:1.35 }) + 22;
-    const facts = [[TYPE_W, (flowType()||{ w:"" }).w], [CHAR_W, listW(chars.map(c=> c.name))]].concat(flowFacts()), cw = (IN - 48)/2;
+    const facts = [[TYPE_W, (flowType()||{ w:"" }).w]].concat(flowFacts()), cw = (IN - 48)/2;
     for(let i = 0; i < facts.length; i += 2){
       const hs = facts.slice(i, i+2).map(([a,b],k)=>{ const X = SH_P + k*(cw + 48); return Math.max(text(say(a,l), X, y+14, 250, 26, { c:"#6a6f79" }), text(String(say(b,l)), X + 266, y+14, cw - 266, 28, { b:1 })); });
       const h = Math.max(...hs) + 28; rect("#e3e5ea", SH_P, y + h, IN, 2); y += h + 2;
@@ -157,6 +157,7 @@ async function sheetCanvas(kind, chars, l){
       y += label(say(SH.board,l), SH_P, y) + 8; y += photo(cv, SH_P, y, w, h, {}) + 44;
     }
     if((f.more||"").trim()){ y += label(say(SH.more,l), SH_P, y); y += text(f.more.trim(), SH_P, y, IN, 28, { lh:1.7 }) + 40; }
+    y = await othersDraw(y, { label, text, photo, IN, l });
   }
   rect("#e3e5ea", SH_P, y, IN, 2); y += 22;
   y += text(say(SH.made,l), SH_P, y, IN, 23, { c:"#5b606a", lh:1.55 }) + SH_P - 20;
@@ -222,7 +223,7 @@ function openSheet(kind, c){
       });
       if(shDesc(c, lang().v).miss) warn.push(c.name + "還沒有" + lang().t + "設定，先放中文。到「我的角色 → 設定對照」填。");
     });
-    if(kind === "req"){ warn.push(...ownMiss()); const b = flowBoardNow(); if(b && b.bg && !FL().skipBoard) warn.push("構圖板墊的底圖不會放進來，只放小人，避免看起來像把圖疊在一起。"); }
+    if(kind === "req"){ side.appendChild(othersBox(()=>{ controls(); paint(); }, ()=>{ later(); if(!side.contains(document.activeElement)) controls(); })); warn.push(...ownMiss(), ...othersMiss()); const b = flowBoardNow(); if(b && b.bg && !FL().skipBoard) warn.push("構圖板墊的底圖不會放進來，只放小人，避免看起來像把圖疊在一起。"); }
     if(warn.length){ const w = el("div","form-warn"); w.appendChild(el("b", null, "傳之前看一下")); warn.forEach(t=> w.appendChild(el("div", null, t))); side.appendChild(w); }
     side.appendChild(el("div","hint","圖片只調整大小、一張一格，不裁切、不重疊、不改顏色，也沒有 AI。圖上最下面會用畫師的語言寫明。別人畫的圖，先確認可以拿來當參考。"));
     side.scrollTop = top;
