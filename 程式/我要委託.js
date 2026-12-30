@@ -440,6 +440,7 @@ function flowS5(m, f){
     const b = el("button","tpl" + (f.kind === v ? " on" : ""), t); b.onclick = ()=>{ f.kind = v; saveDB(); renderStage(); }; kinds.appendChild(b); });
   left.appendChild(kinds);
   left.appendChild(othersBox(renderStage, ()=>{}));
+  const cp = cpBox(); if(cp) left.appendChild(cp);
   left.appendChild(el("div","eyebrow","固定段落")); left.appendChild(fixedToggles(()=> paintOut(flowMsg())));
   const b = flowBoardNow();
   if(b && !f.skipBoard){ const dl = el("button","mini flow-save","↓ 存構圖圖片，傳給畫師"); dl.onclick = ()=> c2Export(b); left.appendChild(dl); }
@@ -465,8 +466,8 @@ function flowCheck(){
   o.has.push(f.skipBoard || !flowBoardNow() ? "構圖交給畫師" : "請對方看構圖圖片");
   if(f.kind !== "dm") cs.forEach(c=>{ if(descOf(c, lang().v)) o.has.push(c.name + "的設定"); else o.miss.push([c.name + "的" + lang().t + "設定", ()=>{ ci = DB.characters.indexOf(c); goTab("chars"); }]); });
   if((f.more || "").trim()) o.has.push("另外想說的");
-  if(flowBoardNow() && !f.skipBoard) o.send.push("構圖圖片：按左邊「↓ 存構圖圖片」");
-  o.send.push("角色參考圖" + ((f.others || []).length ? "、其他參考圖" : "") + "：按左邊「預覽委託需求」可以排成一張");
+  const n = cpPool().length; if(n) o.send.push("這次有 " + n + " 張圖：按左邊「複製圖」，一張一張貼給畫師");
+  o.send.push((n ? "或是" : "角色參考圖：") + "按左邊「預覽委託需求」，排成一張再傳");
   if(o.warn.length && lang().v !== "tw") o.warn = o.warn.map(t=> t + "：還是你打的原文，沒有翻譯");
   return o;
 }
