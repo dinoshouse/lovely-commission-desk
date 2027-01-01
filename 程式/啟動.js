@@ -5,7 +5,8 @@
 
 function renderAll(){
   ci = Math.min(ci, Math.max(0, DB.characters.length-1));
-  if(winState === "min") renderHome(); else renderStage();
+  if(winState === "min") renderHome(); else if(paneNow === "main") renderStage();
+  if(paneNow === "side"){ renderStage(); } paneRefresh(true);
   renderMeter();
 }
 

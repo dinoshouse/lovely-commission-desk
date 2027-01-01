@@ -78,7 +78,7 @@ async function loadDB(){
     DB=defaultDB(); toast("存檔讀不出來，已載入預設資料",true); }
 }
 function saveDB(){
-  c2Snap(); undoSnap(); catWatch();     /* 「復原」在這裡記一步 */
+  c2Snap(); undoSnap(); catWatch(); paneWatch();     /* 「復原」在這裡記一步 */
   clearTimeout(saveT);
   saveT=setTimeout(writeDB,160);
 }

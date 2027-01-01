@@ -9,3 +9,5 @@
 #taskbar #startBtn, #taskbar #startBtn:not(:disabled):active{ background:#3f8a72 }
 #mainwin#mainwin .title-bar-text{ align-self:center; padding:2px 13px; background:#fff; border-radius:12px !important } #mainwin#mainwin .title-bar-controls button{ width:24px; border-radius:50% !important }
 #mainwin#mainwin .stage .flow-card.flow-card{ border-width:1.5px }
+
+#mainwin#mainwin .title-bar .title-bar-controls button{ width:30px; height:30px } @media (max-width:600px), (max-width:1023px) and (pointer:coarse){ #mainwin#mainwin .title-bar .title-bar-controls button{ width:36px; height:36px } }

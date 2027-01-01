@@ -147,6 +147,7 @@ async function sheetCanvas(kind, chars, l){
       const rest = IN - bw - 56;                 /* 右邊還夠寬，字就放右邊 */
       y = rest >= 460 ? Math.max(y, info(SH_P + bw + 56, top, rest, false)) : info(SH_P, y + 12, IN, true);
     }else y = info(SH_P, y, IN, true);
+    y = await fitDraw(kind, c, y + 12, { label, text, photo, IN, l });
     y += 44;
   }
 
@@ -222,6 +223,7 @@ function openSheet(kind, c){
         d.appendChild(chk(a.m.isAI, "這張是 AI 生成的", v=>{ a.m.isAI = v; controls(); paint(); })); r.appendChild(d); side.appendChild(r);
         if(a.m.isAI && !warn.ai){ warn.ai = 1; warn.push("有 AI 生成的圖。圖下面會標出來，有些畫師不收，先看須知。訊息的「固定段落」也有 AI 參考圖致歉可以勾。"); }
       });
+      if(fitOn(kind, c).length) side.appendChild(chk(!fitBox(kind, c).noFit, "放服裝的圖和圖源", v=>{ fitBox(kind, c).noFit = !v; saveDB(); controls(); paint(); }));
       if(shDesc(c, lang().v).miss) warn.push(c.name + "還沒有" + lang().t + "設定，先放中文。到「我的角色 → 設定對照」填。");
     });
     if(kind === "req"){ side.appendChild(othersBox(()=>{ controls(); paint(); }, ()=>{ later(); if(!side.contains(document.activeElement)) controls(); })); warn.push(...ownMiss(), ...othersMiss()); const b = flowBoardNow(); if(b && b.bg && !FL().skipBoard) warn.push("構圖板墊的底圖不會放進來，只放小人，避免看起來像把圖疊在一起。"); }

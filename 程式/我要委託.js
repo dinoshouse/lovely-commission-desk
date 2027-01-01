@@ -239,7 +239,7 @@ function flowLines(){
     if(w.raw) raw.push(c.name + "的服裝");
     const who = whoW(c, cs), lab = W("의상","衣装","Outfit","服装","服裝"), lb = {};
     LANGS.forEach(x=>{ lb[x.v] = lab[x.v] + (cs.length > 1 ? (x.v === "ko" || x.v === "en" ? " (" + who[x.v] + ")" : "（" + who[x.v] + "）") : ""); });
-    o.push(pairW(lb, w.w));
+    o.push(pairW(lb, w.w)); o.push(...fitLines(c));
   });
   flowFacts().forEach(([a,b])=> o.push(pairW(a, b))); raw.push(...ownMiss());
   o.push("", f.skipBoard || !flowBoardNow()
@@ -395,17 +395,19 @@ function flowS1(m, f){
 }
 function flowS2(m, f){
   m.appendChild(el("h3", null, "穿什麼？"));
-  m.appendChild(el("div","hint","沒選就照角色設定。這裡的選項來自「我的角色 → 服裝」。"));
+  m.appendChild(el("div","hint","沒選就照角色設定。這裡的選項來自「我的角色 → 服裝」，圖片和圖源也在那裡放。"));
   flowChars().forEach(c=>{
     m.appendChild(el("div","flow-name", c.name));
     const w = f.wear[c.id] = f.wear[c.id] || { v:"" };
     const set = v=>{ w.v = w.v === v ? "" : v; saveDB(); renderStage(); if(w.v === "own"){ const n = document.getElementById("own_" + c.id); if(n) n.focus(); } };
     const g = el("div","flow-grid wear");
-    (c.outfits||[]).filter(o=> o.name || o.zh).forEach(o=> g.appendChild(flowCard(w.v === "o:" + o.id, null, o.name || "服裝", o.zh, ()=> set("o:" + o.id))));
+    (c.outfits||[]).filter(o=> o.name || o.zh || fitPics(o).length).forEach(o=>{ const p = fitPics(o)[0]; let im = null; if(p){ im = el("img","flow-fit"); im.src = p.src; im.alt = ""; }
+      g.appendChild(flowCard(w.v === "o:" + o.id, im, o.name || "服裝", o.zh, ()=> set("o:" + o.id))); });
     g.appendChild(flowCard(w.v === "own", null, "自己寫", "這次想穿別的", ()=> set("own")));
     g.appendChild(flowCard(w.v === "free", null, "交給畫師", "讓畫師設計", ()=> set("free")));
     m.appendChild(g);
     if(w.v === "own"){ const n = inp(w.own, v=>{ w.own = v; }, { multi:true, rows:2, placeholder:"用" + lang().t + "寫，會原樣放進訊息" }); n.id = "own_" + c.id; m.appendChild(n); }
+    const go = el("button","mini fit-go","＋ 幫" + c.name + "加服裝和圖"); go.onclick = ()=>{ ci = DB.characters.indexOf(c); leaf = "fit"; goTab("chars"); }; m.appendChild(go);
   });
 }
 function flowS3(m, f){

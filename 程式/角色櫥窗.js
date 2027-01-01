@@ -487,18 +487,12 @@ function buildLeaf(c){
         ko.appendChild(field(fitOf(o, lang().v), v=> setFit(o, lang().v, v), {multi:true, rows:3, placeholder:lang().t + "描述"}));
         g.appendChild(ko);
       }
+      g.appendChild(fitPicBox(c, o));
       w.appendChild(g);
     });
-    if(editing){
-      const plus = el("button","garment-add","＋ 新增一套服裝");
-      plus.onclick = ()=>{
-        (c.outfits = c.outfits || []).push({ id:"o"+Date.now().toString(36), name:"新造型", zh:"", ko:"" });
-        saveDB(); renderStage();
-      };
-      w.appendChild(plus);
-    }else if(!(c.outfits||[]).length){
-      const dl = el("dl","specs"); dl.appendChild(specRow("服裝","",()=>{})); w.appendChild(dl);
-    }
+    const plus = el("button","garment-add","＋ 新增一套服裝");
+    plus.onclick = ()=> fitNew(c);
+    w.appendChild(plus);
     L.appendChild(w);
   }
 

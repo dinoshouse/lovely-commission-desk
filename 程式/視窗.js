@@ -37,52 +37,44 @@ function addWallpaperFile(file){
 let winState = "min";          /* max | win | min（min＝看得到桌面） */
 let winPref = "win";           /* 叫出來時用哪一種大小 */
 let openApps = [];             /* 開過、還沒關掉的功能 */
-let winBox = null;             /* 視窗化時的位置，記住上次拖到哪 */
+let winBox = null;             /* 視窗化時的位置，算法在 視窗大小.js */
 
 function setWinState(s){
-  if(s === "win" && window.innerWidth < 1024) s = "max";     /* 手機一律全螢幕 */
+  if(s !== "min") winPref = s;                               /* 記住選的那個，瀏覽器拉寬後才回得去 */
+  if(s === "win" && (WIN_PHONE.matches || sideOn())) s = "max";   /* 手機一律全螢幕；右邊有釘視窗時，左邊放滿剩下的地方 */
+  if(s === "min") winFocusSet(false);
   winState = s;
-  if(s !== "min") winPref = s;
   document.body.classList.toggle("on-home", s === "min");
   const w = $("#mainwin");
-  w.dataset.state = s;
+  w.dataset.state = s; sidePlace();
   if(s === "win"){
-    const dw = $("#desktop").clientWidth, dh = $("#desktop").clientHeight;
-    if(!winBox || winBox.w > dw || winBox.h > dh){
-      const ww = Math.min(1320, dw - 110), hh = Math.min(860, dh - 44);
-      winBox = { x:Math.round((dw-ww)/2), y:Math.round((dh-hh)/2), w:ww, h:hh };
-    }
-    Object.assign(w.style, {
-      left:winBox.x+"px", top:winBox.y+"px",
-      width:winBox.w+"px", height:winBox.h+"px",
-      right:"auto", bottom:"auto"
-    });
+    winBox = winFit(); winPut();
   }else{
-    w.style.cssText = "";
+    w.style.cssText = ""; winZoom();
   }
   renderTasks();
   if(s === "min") renderHome();
 }
 /* ✕：收回桌面，工作列也拿掉。東西都是邊做邊存，不用再問一次 */
-function closeApp(){
+function closeApp(){ paneGo("main");
   openApps = openApps.filter(id=> id !== tab);
   setWinState("min");
 }
 
 function dragWindow(e){
   if(winState !== "win") return;
-  if(e.target.closest(".title-bar-controls,#winUndo")) return;
+  if(e.target.closest(".title-bar-controls,#winUndo,#winPin")) return;
   e.preventDefault();
   const w = $("#mainwin"), bar = $("#titlebar");
-  const sx = e.clientX - winBox.x, sy = e.clientY - winBox.y;
-  const dw = $("#desktop").clientWidth, dh = $("#desktop").clientHeight;
+  const x0 = winBox.x, y0 = winBox.y, sx = e.clientX - winBox.x, sy = e.clientY - winBox.y;
+  const dw = winRoom().w, dh = winRoom().h;
   bar.setPointerCapture(e.pointerId);
   const move = ev=>{
     winBox.x = Math.max(-winBox.w + 90, Math.min(dw - 70, ev.clientX - sx));
     winBox.y = Math.max(0, Math.min(dh - 26, ev.clientY - sy));
     w.style.left = winBox.x+"px"; w.style.top = winBox.y+"px";
   };
-  const up = ()=>{ bar.removeEventListener("pointermove",move); bar.removeEventListener("pointerup",up); };
+  const up = ()=>{ if(winBox.x !== x0 || winBox.y !== y0) winKeep(); bar.removeEventListener("pointermove",move); bar.removeEventListener("pointerup",up); };
   bar.addEventListener("pointermove", move);
   bar.addEventListener("pointerup", up);
 }
@@ -91,12 +83,12 @@ function dragWindow(e){
 function renderTasks(){
   const box = $("#tasks"); box.innerHTML = "";
   openApps.forEach(id=>{
-    const t = TABS.find(x=> x.id === id), on = id === tab && winState !== "min";
+    const t = TABS.find(x=> x.id === id), side = sideOn() && id === sideTab(), on = side || (id === paneTab("main") && winState !== "min");
     const b = el("button","taskbtn");
     b.setAttribute("aria-pressed", on ? "true" : "false");
     b.title = t.zh;
     b.innerHTML = iconArt(t.id) + "<span>" + esc(t.zh) + "</span>";
-    b.onclick = ()=> on ? setWinState("min") : goTab(id);
+    b.onclick = ()=> on && !side ? setWinState("min") : goTab(id);
     box.appendChild(b);
   });
 }
@@ -148,12 +140,12 @@ function renderStartMenu(){
 function bootShell(){
   $("#winUndo").children[0].onclick = ()=> undoGo(false); $("#winUndo").children[1].onclick = ()=> undoGo(true);
   $("#winMin").onclick   = ()=> setWinState("min");
-  $("#winMax").onclick   = ()=> setWinState(winState === "max" ? "win" : "max");
+  winBoot(); paneBoot();
   $("#winClose").onclick = closeApp;
   $("#homeBtn").onclick  = ()=> setWinState("min");
-  window.addEventListener("resize", ()=>{ if(winState !== "min") setWinState(winPref); });
+  window.addEventListener("resize", ()=>{ if(winState !== "min") setWinState(winPref); else{ sidePlace(); renderTasks(); } });
   $("#titlebar").addEventListener("pointerdown", dragWindow);
-  $("#titlebar").addEventListener("dblclick", ()=> setWinState(winState === "max" ? "win" : "max"));
+  $("#titlebar").addEventListener("dblclick", e=>{ if(e.target.closest("button")) return; winFocusSet(false); setWinState(winState === "max" ? "win" : "max"); });
 
   applyStyle(); applyWallpaper();
   setWinState("min");                       /* 打開先看到桌面 */

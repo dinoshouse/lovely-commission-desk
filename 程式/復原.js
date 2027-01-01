@@ -47,7 +47,7 @@ function undoEnter(){
 }
 /* 畫面畫好後：畫的時候自動補上的預設值，不算使用者的動作 */
 function undoReady(){ const h = undoNow(); if(h && !undoBusy) h.now = undoState(tab); undoBtns(); }
-function undoForget(){ Object.keys(undoBook).forEach(k=> delete undoBook[k]); undoShown = ""; c2Hist.clear(); }
+function undoForget(){ Object.keys(undoBook).forEach(k=> delete undoBook[k]); undoShown = paneKeep.main.undo = paneKeep.side.undo = ""; c2Hist.clear(); }
 
 function undoGo(redo){
   const h = undoNow(); if(!h) return;
@@ -70,7 +70,7 @@ function undoGo(redo){
 }
 /* 標題列的兩顆。構圖板用它自己的，所以那時候藏起來 */
 function undoBtns(){
-  const box = $("#winUndo"), h = undoNow(); if(!box) return;
+  const box = paneEl(paneNow).querySelector("#winUndo"), h = undoNow(); if(!box) return;
   box.hidden = !h || tab === "board" || !!(_c2wrap && _c2wrap.isConnected);
   if(h){ box.children[0].disabled = !h.back.length; box.children[1].disabled = !h.next.length; }
 }
@@ -80,7 +80,7 @@ function wipeBtn(label, fn){
   b.onclick = ()=>{ fn(); saveDB(); renderStage(); toast("已清空，按錯可以按「↶ 復原」"); }; return b;
 }
 document.addEventListener("keydown", e=>{
-  if(!(e.ctrlKey || e.metaKey) || e.altKey || winState === "min" || tourOff) return;
+  if(!(e.ctrlKey || e.metaKey) || e.altKey || (winState === "min" && paneNow === "main") || tourOff) return;
   const k = e.key.toLowerCase(); if(k !== "z" && k !== "y") return;
   /* 正在打字的時候，讓瀏覽器自己退字 */
   if(e.target.closest("textarea,select,input:not([type=range]):not([type=checkbox])") || document.querySelector(".pop,#artwin,#scrim[data-on='1']")) return;

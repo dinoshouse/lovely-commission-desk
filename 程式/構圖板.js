@@ -332,7 +332,7 @@ function c2Bind(frame, b, tf, W, H){
       if(e.pointerId !== ev.pointerId) return;
       const now = { x:e.clientX, y:e.clientY };
       if(pose) dollDrag(g.store[f.id], f, hit.part, g.cam, frame.getBoundingClientRect(), last, now);
-      else { f.x = (f.x || 0) + (now.x - last.x) / tf.k; f.y = (f.y || 0) - (now.y - last.y) / tf.k; }
+      else { f.x = (f.x || 0) + (now.x - last.x) / tf.k / winScale(); f.y = (f.y || 0) - (now.y - last.y) / tf.k / winScale(); }
       last = now;
       c2Paint();
     };
@@ -458,17 +458,7 @@ function c2BuildPanel(P, b){
 
   if(tab !== "flow") P.appendChild(el("div","hint","① 選畫布和取景　② 放人　③ 挑姿勢，直接在畫布上拖"));
   if(tab !== "flow"){
-    const bd = c2Fold(P, "bd", "板子：" + (b.name || "未命名"), false);
-    const r0 = el("div","brow");
-    r0.appendChild(sel(b.id, boardsAll().map(x=>({v:x.id,t:x.name||"未命名"})),
-      v=>{ DB.boardId = v; _c2sel = ""; renderStage(); }));
-    const nb = el("button","tiny-add","＋ 新的");
-    nb.onclick = ()=>{ newBoardSilent(); renderStage(); };
-    r0.appendChild(nb); bd.appendChild(r0);
-    const db = el("button","mini","刪掉這塊板子"); db.onclick = ()=> ask("刪除板子","要刪掉「" + (b.name||"未命名") + "」嗎？","這塊板子刪了就救不回來。", ()=>{
-      boardsAll().splice(boardsAll().indexOf(b),1); DB.boardId = ""; _c2sel = ""; saveDB(); renderStage(); });
-    bd.appendChild(inp(b.name, v=>{ b.name = v; }, { placeholder:"板子名稱" }));
-    bd.appendChild(db);
+    const bd = bdShelf(P, b);
     const jobs = (DB.commissions || []).filter(j=> j.artist || j.content);
     if(jobs.length){
       bd.appendChild(el("div","hint","這是哪一筆委託"));
@@ -477,6 +467,8 @@ function c2BuildPanel(P, b){
         v=>{ b.jobId = v; linkBoardJob(b); }));
     }
   }
+
+  if(tab === "flow") bdPickFlow(P, b);
 
   const cv = c2Fold(P, "cv", "畫布和取景", true);
   chips(cv, RATIOS, b.ratio || "2:3", v=> c2Reframe(b, ()=>{ b.ratio = v; }));
@@ -678,8 +670,9 @@ function c2Body(){
 function c2AfterRender(){
   if(!_c2wrap || !_c2wrap.isConnected) return;
   c2Paint();
+  const wrap = _c2wrap;
   if(window.ResizeObserver && !_c2wrap._ro){
-    _c2wrap._ro = new ResizeObserver(()=> c2Paint());
+    _c2wrap._ro = new ResizeObserver(()=>{ const k = _c2wrap; _c2wrap = wrap; c2Paint(); _c2wrap = k; });
     _c2wrap._ro.observe(_c2wrap.querySelector(".c2-stage"));
   }
 }

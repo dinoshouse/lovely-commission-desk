@@ -78,7 +78,7 @@ const TOUR = [
 
 let tourOff = null;
 function startTour(){
-  if(tourOff) tourOff();
+  if(tourOff) tourOff(); paneGo("main");
   const keep = JSON.stringify({ f:DB.flow || null, b:DB.boards || null, id:DB.boardId || "", lang:DB.settings.lang || "" });
   const n = el("div"); n.id = "tour"; n.className = "in-" + styleNow();
   n.innerHTML = '<svg class="t-dim" aria-hidden="true"><path fill-rule="evenodd"/></svg><div class="t-rings"></div>';
@@ -128,10 +128,10 @@ function startTour(){
     cancelAnimationFrame(raf); document.removeEventListener("click", hit, true); document.removeEventListener("keydown", key, true); n.remove(); tourOff = null; if(tourPop){ tourPop(); tourPop = null; }
     DB.commissions = (DB.commissions || []).filter(x=> x.id !== TOUR_DEMO); if(recPick === TOUR_DEMO) recPick = ""; recMode = "list";
     const k = JSON.parse(keep); DB.flow = k.f; if(k.b) DB.boards = k.b; else delete DB.boards; DB.boardId = k.id; DB.settings.lang = k.lang; _c2sel = ""; undoForget(); catReset();
-    editing = false; DB.settings.toured = true; saveDB(); tHome();
+    editing = false; DB.settings.toured = true; saveDB(); tHome(); sidePlace(); renderTasks();
     if(done !== true) toast("之後可以從「開始 → 新手教程」再看");
   };
-  tourOff = ()=> end(true);
+  tourOff = ()=> end(true); sidePlace();
   document.addEventListener("click", hit, true); document.addEventListener("keydown", key, true);
   n.addEventListener("click", e=> e.stopPropagation());      /* 不然會把剛打開的開始選單關掉 */
   skip.onclick = ()=> end(); back.onclick = ()=> go(i-1); next.onclick = ()=> i === TOUR.length-1 ? end(true) : go(i+1);

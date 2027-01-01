@@ -23,9 +23,9 @@ function splitter(key, o){
   const save = v=>{ mem()[key] = v; saveDB(); };
   s.onpointerdown = e=>{
     e.preventDefault(); s.setPointerCapture(e.pointerId); s.classList.add("on");
-    const x0 = e.clientX, w0 = side().getBoundingClientRect().width;
+    const x0 = e.clientX, w0 = side().getBoundingClientRect().width/winScale();
     let v = w0;
-    s.onpointermove = ev=>{ v = set(w0 + dir*(ev.clientX - x0)); };
+    s.onpointermove = ev=>{ v = set(w0 + dir*(ev.clientX - x0)/winScale()); };
     s.onpointerup = s.onpointercancel = ()=>{
       s.onpointermove = s.onpointerup = s.onpointercancel = null;
       s.classList.remove("on"); if(v !== w0) save(v);
@@ -34,7 +34,7 @@ function splitter(key, o){
   s.ondblclick = ()=>{ set(o.def); delete mem()[key]; saveDB(); };
   s.onkeydown = e=>{
     const d = e.key === "ArrowLeft" ? -16 : e.key === "ArrowRight" ? 16 : 0; if(!d) return;
-    e.preventDefault(); save(set(side().getBoundingClientRect().width + dir*d));
+    e.preventDefault(); save(set(side().getBoundingClientRect().width/winScale() + dir*d));
   };
   /* 接進畫面之後才知道左邊是誰 */
   queueMicrotask(()=> set(mem()[key] || o.def));

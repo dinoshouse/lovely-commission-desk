@@ -22,6 +22,8 @@ let tab="chars";
 /* 打開某個功能：換掉視窗裡的內容，視窗收著就叫出來 */
 function goTab(id){ if(catOff) catOff();      /* 換到別的功能，小貓就先回去 */
  
+  if(sideOn() && id === sideTab()){ paneGo("side"); renderStage(); return; }      /* 已經釘在右邊的，就用右邊那個 */
+  paneGo("main");
   tab = id;
   if(!openApps.includes(id)) openApps.push(id);
   if(winState === "min") setWinState(winPref);

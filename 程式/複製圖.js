@@ -9,6 +9,7 @@
 function cpPool(){
   const f = FL(), l = lang().v, out = [], ai = m=> m && m.isAI ? say(SH.ai, l) : "";
   flowChars().forEach((c,i,cs)=> sheetPics("req", c).forEach(a=> out.push({ key:"c:" + c.id + ":" + a.key, kind:"char", src:a.src, name:c.name, file:whoW(c, cs).tw, cap:ai(a.m), char:c })));
+  flowChars().forEach((c,i,cs)=> fitOn("req", c).forEach((p,n)=> out.push({ key:"w:" + c.id + ":" + (p.id || n), kind:"wear", src:p.src, name:c.name + "的服裝", file:whoW(c, cs).tw + "_服裝", cap:ai(p), char:c })));
   const b = flowBoardNow(); if(b && !f.skipBoard) out.push({ key:"comp", kind:"comp", make:()=> c2Canvas(b), sig:JSON.stringify(b), name:"構圖", cap:"" });
   (f.others || []).forEach(o=>{ o.id = o.id || "o" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); out.push({ key:o.id, kind:"other", src:o.src, name:o.kind || o.note || "其他參考圖", cap:[othersText(o, l), ai(o)].filter(Boolean).join(" · ") }); });
   return out;
