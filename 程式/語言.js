@@ -39,6 +39,27 @@ function setFit(o, l, v){
   else (o.tr = o.tr || {})[l] = v;
 }
 
+/* 一套服裝要顯示哪些語言：有寫的、自己加的。都沒有就先放目前選的那一種 */
+function fitLangs(o){
+  const a = LANGS.filter(l=> l.v !== "tw" && (fitOf(o, l.v) || (o.langs || []).includes(l.v)));
+  return a.length ? a : LANGS.filter(l=> l.v !== "tw" && l === lang());
+}
+/* 一種語言一格，下面可以再加 */
+function fitLangBox(o, g){
+  const now = fitLangs(o), rest = LANGS.filter(l=> l.v !== "tw" && !now.includes(l)), redo = ()=>{ saveDB(); renderStage(); };
+  now.forEach(l=>{
+    const k = el("div","ko"), h = el("div","fl-hd"); k.dataset.l = l.v; k.lang = { cn:"zh-Hans" }[l.v] || l.v; h.appendChild(el("b", null, l.t));
+    if(fitOf(o, l.v)){ const b = el("button","mini","複製"); b.onclick = ()=> copyText(fitOf(o, l.v), "已複製「" + (o.name || "服裝") + "」的" + l.t); h.appendChild(b); }
+    if(editing && now.length > 1){ const x = el("button","mini","✕"); x.title = "拿掉" + l.t; x.setAttribute("aria-label", x.title); x.onclick = ()=>{ setFit(o, l.v, ""); o.langs = now.filter(q=> q !== l).map(q=> q.v); redo(); }; h.appendChild(x); }
+    k.appendChild(h); k.appendChild(field(fitOf(o, l.v), v=> setFit(o, l.v, v), { multi:true, rows:3, placeholder:l.t + "描述" })); g.appendChild(k);
+  });
+  if(!rest.length) return;
+  const d = el("details","fl-add"), t = el("div","tpl-list"); d.appendChild(el("summary", null, "＋ 加語言")); d.appendChild(t); g.appendChild(d);
+  rest.forEach(l=>{ const b = el("button","tpl", l.t); b.onclick = ()=>{ o.langs = now.concat(l).map(q=> q.v); editing = true; redo(); fitLangAdded(o, l); }; t.appendChild(b); });
+}
+/* 自用版在這裡接上自動翻譯 */
+let fitLangAdded = ()=>{};
+
 function langPicker(host){
   const g = el("div","tpl-list lang-list");
   LANGS.forEach(l=>{

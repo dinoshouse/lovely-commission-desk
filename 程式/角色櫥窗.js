@@ -459,7 +459,6 @@ function buildLeaf(c){
   }
 
   else if(leaf === "fit"){
-    langPicker(L);
     const w = el("div","wardrobe");
     (c.outfits || []).forEach((o,i)=>{
       const g = el("div","garment");
@@ -474,20 +473,12 @@ function buildLeaf(c){
         const x = el("button","tiny","✕");
         x.onclick = ()=>{ c.outfits.splice(i,1); saveDB(); renderStage(); };
         gh.appendChild(x);
-      }else if(fitOf(o, lang().v)){
-        const cb = el("button", null, "複製" + lang().t); cb.className = "mini";
-        cb.onclick = ()=> copyText(fitOf(o, lang().v), "已複製「" + (o.name||"服裝") + "」");
-        gh.appendChild(cb);
       }
       g.appendChild(gh);
       const zh = el("div","zh");
       zh.appendChild(field(o.zh, v=>{ o.zh = v; }, {multi:true, rows:3, placeholder:"中文描述"}));
       g.appendChild(zh);
-      if(lang().v !== "tw"){
-        const ko = el("div","ko");
-        ko.appendChild(field(fitOf(o, lang().v), v=> setFit(o, lang().v, v), {multi:true, rows:3, placeholder:lang().t + "描述"}));
-        g.appendChild(ko);
-      }
+      fitLangBox(o, g);
       g.appendChild(fitPicBox(c, o));
       w.appendChild(g);
     });
