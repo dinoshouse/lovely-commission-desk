@@ -78,9 +78,9 @@ function shWrap(x, text, w){
   });
   return out;
 }
-/* 先把要畫的東西和位置排好，知道總高度後才真的畫 */
-async function sheetCanvas(kind, chars, l){
-  const probe = document.createElement("canvas").getContext("2d"), ops = [], IN = SH_W - SH_P*2;
+/* 一組筆：先記下要畫什麼、算出高度，最後才真的畫（shPaper）。角色卡.js 也用這組 */
+function shPen(l){
+  const probe = document.createElement("canvas").getContext("2d"), ops = [];
   const font = (s, b)=> (b ? "700 " : "400 ") + s + "px " + SH_FONT[l] + ',"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif';
   const text = (t, X, Y, w, s, o)=>{
     o = o || {}; probe.font = font(s, o.b); const L = shWrap(probe, t, w), lh = Math.round(s*(o.lh || 1.6));
@@ -97,6 +97,18 @@ async function sheetCanvas(kind, chars, l){
     if(cap.by) y += text(say(SH.by, l) + cap.by, X, y, w, 24, { c:"#4a4e57", lh:1.45 });
     return y - Y;
   };
+  return { ops, text, rect, label, photo };
+}
+function shPaper(ops, y){
+  const k = Math.min(1, Math.sqrt(16e6/(SH_W*y))), cv = document.createElement("canvas");      /* iPhone 的畫布最大一千六百萬點 */
+  cv.width = Math.round(SH_W*k); cv.height = Math.round(y*k);
+  const x = cv.getContext("2d"); x.scale(k, k); x.imageSmoothingQuality = "high"; x.fillStyle = "#fff"; x.fillRect(0, 0, SH_W, y);
+  ops.forEach(fn=> fn(x));
+  return cv;
+}
+/* 先把要畫的東西和位置排好，知道總高度後才真的畫 */
+async function sheetCanvas(kind, chars, l){
+  const { ops, text, rect, label, photo } = shPen(l), IN = SH_W - SH_P*2;
   let y = SH_P;
 
   /* 標題 */
@@ -163,11 +175,7 @@ async function sheetCanvas(kind, chars, l){
   rect("#e3e5ea", SH_P, y, IN, 2); y += 22;
   y += text(say(SH.made,l), SH_P, y, IN, 23, { c:"#5b606a", lh:1.55 }) + SH_P - 20;
 
-  const k = Math.min(1, Math.sqrt(16e6/(SH_W*y))), cv = document.createElement("canvas");      /* iPhone 的畫布最大一千六百萬點 */
-  cv.width = Math.round(SH_W*k); cv.height = Math.round(y*k);
-  const x = cv.getContext("2d"); x.scale(k, k); x.imageSmoothingQuality = "high"; x.fillStyle = "#fff"; x.fillRect(0, 0, SH_W, y);
-  ops.forEach(fn=> fn(x));
-  return cv;
+  return shPaper(ops, y);
 }
 /* 那個語言還沒填設定，就先用中文，並且提醒 */
 function shDesc(c, l){
@@ -179,6 +187,7 @@ function shDesc(c, l){
 /* ── 預覽視窗 ───────────────────────────────────── */
 let sheetNow = null;
 function openSheet(kind, c){
+  if(kind === "card"){ openCard(c); return; }
   const chars = ()=> kind === "card" ? [c] : flowChars(), max = kind === "card" ? 6 : 4;
   const box = el("div","sheet"), side = el("div","sheet-side scroller"), view = el("div","sheet-view scroller"); box.appendChild(view); box.appendChild(side);
   const save = el("button","solid sheet-save","↓ 存成圖片");

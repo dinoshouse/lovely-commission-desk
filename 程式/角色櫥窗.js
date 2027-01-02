@@ -459,6 +459,7 @@ function buildLeaf(c){
   }
 
   else if(leaf === "fit"){
+    langPicker(L);
     const w = el("div","wardrobe");
     (c.outfits || []).forEach((o,i)=>{
       const g = el("div","garment");
